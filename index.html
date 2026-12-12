@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Estudio</title>
+<style>
+  :root{--fondo:#0b1220;--card:#111a2e;--linea:#23304d;--tx:#e8eefc;--mu:#8fa1c7;--ok:#34d399;--mal:#f87171;--aviso:#fbbf24;--acento:#ff7a45}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px 12px 80px;padding-top:max(12px,env(safe-area-inset-top))}
+  h1{font-size:18px;margin:4px 0 10px;display:flex;align-items:center;gap:8px}
+  h1 button{margin-left:auto}
+  button,a.btn{background:var(--card);color:var(--tx);border:1px solid var(--linea);border-radius:10px;padding:7px 12px;font-size:14px;text-decoration:none;display:inline-block;font-family:inherit}
+  button:disabled{opacity:.5}
+  input{width:100%;background:#0a1122;color:var(--tx);border:1px solid var(--linea);border-radius:10px;padding:9px 11px;font-size:14px;margin:4px 0 10px}
+  .pestanas{display:flex;gap:6px;margin-bottom:10px}
+  .pestanas button{flex:1;padding:9px}
+  .pestanas button.on{border-color:var(--acento);background:rgba(255,122,69,.15)}
+  .tarj{background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:13px 14px;margin-bottom:12px}
+  .fila{display:flex;align-items:center;gap:8px}
+  .fila b{font-size:16px}
+  .punto{width:10px;height:10px;border-radius:50%;background:var(--mal)}
+  .punto.si{background:var(--ok)}
+  .mu{color:var(--mu);font-size:12.5px}
+  .disco{margin-top:11px}
+  .barra{height:9px;background:#0a1122;border-radius:6px;overflow:hidden;margin:4px 0 2px}
+  .barra i{display:block;height:100%;background:var(--ok)}
+  .barra i.poco{background:var(--aviso)}.barra i.critico{background:var(--mal)}
+  .aviso{color:var(--aviso);font-size:13px}
+  .semana{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .semana b{flex:1;text-align:center}
+  .dia{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 2px 6px}
+  .dia.hoy{color:var(--acento)}
+  .v{background:var(--card);border:1px solid var(--linea);border-left:5px solid var(--c,#888);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .v .t{font-size:14px;margin:2px 0 6px;overflow-wrap:anywhere}
+  .redes{display:flex;gap:5px;margin-bottom:8px}
+  .red{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#0a1122;color:var(--mu);border:1px solid var(--linea)}
+  .red.programado{background:rgba(251,191,36,.18);color:var(--aviso);border-color:var(--aviso)}
+  .red.publicado{background:rgba(52,211,153,.18);color:var(--ok);border-color:var(--ok)}
+  .acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .acc .btn.sec,.acc button.sec{background:transparent}
+  .acc .btn.fuerte,.acc button.fuerte{border-color:var(--acento);background:rgba(255,122,69,.15)}
+  .est{font-size:13px}.est.mal{color:var(--mal)}
+  .sinred{background:rgba(251,191,36,.12);border:1px solid var(--aviso);color:var(--aviso);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:10px}
+  details{margin-top:12px}summary{color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<h1>🎬 Estudio <button id="ref" onclick="cargar(true)">↻ Actualizar</button></h1>
+<div id="config" style="display:none"></div>
+<div id="app">
+  <div class="pestanas"><button id="p-equipos" class="on" onclick="ir('equipos')">💻 Equipos</button><button id="p-shorts" onclick="ir('shorts')">📱 Shorts</button></div>
+  <div id="sinred" class="sinred" style="display:none"></div>
+  <div id="aviso" class="aviso"></div>
+  <div id="hora" class="mu" style="margin:-2px 0 10px"></div>
+  <div id="v-equipos"></div>
+  <div id="v-shorts" style="display:none"></div>
+</div>
+<script>
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MIN_ACTIVO = 6;  // minutos sin «visto» para considerar apagada la PC
+const CANALES = {viajes: ['Mundo en 1 Minuto', '#c9a227'], misterios: ['Misterios y Enigmas', '#d0607c'],
+                 tecnologia: ['Bit a Bit', '#00c2d8'], 'otra-cara': ['La Otra Cara', '#a78bda']};
+const REDES = [['tiktok', 'T'], ['youtube', 'Y'], ['instagram', 'I'], ['facebook', 'F']];
+const ET = {recibido: 'Lo recibió', en_curso: 'Subiendo a Drive…'};
+
+const leer = (k, defecto) => { try { const v = localStorage.getItem(k); return v == null ? defecto : JSON.parse(v); } catch (e) { return defecto; } };
+const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let pestana = 'equipos', ESTADOS = {equipos: [], ahora: new Date().toISOString()}, SHORTS = null, pulso = null;
+let semana = lunes(new Date()), PEDIDOS = leer('pedidos', {}), RESP = {}, CFG = leer('cfg', null);
+
+// ---------- Conexión con la API (Apps Script) ----------
+class ErrorCodigo extends Error {}
+
+async function api(fn, params) {
+  if (!CFG) throw new ErrorCodigo('sin configurar');
+  const url = CFG.u + '?' + new URLSearchParams(Object.assign({fn: fn, token: CFG.t}, params || {}));
+  const r = await fetch(url, {redirect: 'follow', cache: 'no-store'});
+  const j = await r.json();
+  if (j && j.error === 'codigo') throw new ErrorCodigo('código incorrecto');
+  return j;
+}
+
+// Datos de la última vez que hubo señal, para poder abrir la app sin conexión.
+function guardarCache(clave, datos) { escribir('cache-' + clave, {t: Date.now(), datos: datos}); }
+function leerCache(clave) { return leer('cache-' + clave, null); }
+function mostrarSinRed(t) {
+  const el = document.getElementById('sinred');
+  el.style.display = t ? '' : 'none';
+  if (t) el.textContent = 'Sin conexión: se muestran los datos de ' + hace(new Date(t).toISOString(), new Date().toISOString()) + '.';
+}
+
+// ---------- Configuración (enlace de un solo uso) ----------
+function leerEnlace() {
+  const m = /^#cfg=([\w-]+={0,2})$/.exec(location.hash);
+  if (!m) return false;
+  try {
+    const b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+    const d = JSON.parse(atob(b64 + '='.repeat((4 - b64.length % 4) % 4)));
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(d.u) || !/^\w{20,}$/.test(d.t)) throw new Error('no válido');
+    CFG = {u: d.u, t: d.t}; escribir('cfg', CFG);
+    history.replaceState(null, '', location.pathname);
+    return true;
+  } catch (e) { return false; }
+}
+
+function pantallaConfig(mensaje) {
+  document.getElementById('app').style.display = 'none';
+  const c = document.getElementById('config'); c.style.display = '';
+  c.innerHTML = '<div class="tarj"><b>Falta conectar la app</b><p class="mu">' + esc(mensaje || 'Abre aquí el enlace de configuración que te da Apps Script (función «enlaceConfiguracion»). Solo se hace una vez.') +
+    '</p><details><summary>Escribirlo a mano</summary><input id="c-url" placeholder="Dirección de la API (…/exec)"><input id="c-tok" placeholder="Código">' +
+    '<button onclick="guardarManual()">Guardar</button></details></div>';
+}
+
+function guardarManual() {
+  const u = document.getElementById('c-url').value.trim(), t = document.getElementById('c-tok').value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) || !/^\w{20,}$/.test(t)) { alert('La dirección o el código no tienen el formato correcto.'); return; }
+  CFG = {u: u, t: t}; escribir('cfg', CFG); iniciar();
+}
+
+// ---------- Fechas ----------
+function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function deIso(s) { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function lunes(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function sumar(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+const corta = (d) => d.toLocaleDateString('es', {day: 'numeric', month: 'short'});
+function hace(iso_, ahora) {
+  const m = Math.max(0, Math.round((new Date(ahora) - new Date(iso_)) / 60000));
+  if (m < 1) return 'ahora mismo';
+  if (m < 60) return 'hace ' + m + ' min';
+  if (m < 1440) return 'hace ' + Math.floor(m / 60) + ' h';
+  return 'hace ' + Math.floor(m / 1440) + ' d';
+}
+function fechaDeNombre(n) { const m = /^(\d\d)-(\d\d)-(\d\d)-VID/i.exec(n); return m ? '20' + m[3] + '-' + m[2] + '-' + m[1] : ''; }
+
+// ---------- Equipos ----------
+const enLinea = (e) => (new Date(ESTADOS.ahora) - new Date(e.visto)) / 60000 <= MIN_ACTIVO;
+
+function tarjeta(e) {
+  const activo = enLinea(e);
+  const discos = (e.discos || []).map((d) => {
+    const usado = d.total_gb - d.libre_gb, pct = Math.round(usado / d.total_gb * 100), libre = d.libre_gb / d.total_gb;
+    const clase = libre < 0.05 ? 'critico' : libre < 0.15 ? 'poco' : '';
+    return '<div class="disco"><div class="fila"><b>' + esc(d.unidad) + '</b><span class="mu" style="margin-left:auto">' +
+      Math.round(d.libre_gb) + ' GB libres de ' + Math.round(d.total_gb) + ' · ' + pct + ' % usado</span></div>' +
+      '<div class="barra"><i class="' + clase + '" style="width:' + pct + '%"></i></div></div>';
+  }).join('');
+  const t = e.trabajo ? '<div class="mu" style="color:var(--acento)">⚙ Trabajando: ' + esc(e.trabajo.accion) + '</div>' : '';
+  return '<div class="tarj"><div class="fila"><span class="punto' + (activo ? ' si' : '') + '"></span><b>' + esc(e.equipo) +
+    '</b><span class="mu" style="margin-left:auto">' + (activo ? 'en línea' : 'apagada o sin conexión') + '</span></div>' +
+    '<div class="mu">Visto ' + hace(e.visto, ESTADOS.ahora) + ' · estudio v' + esc(e.version_estudio) +
+    (e.estudio_abierto ? ' · abierto' : '') + '</div>' + t + discos + '</div>';
+}
+
+// ---------- Shorts ----------
+function localDe(v) {
+  for (const e of ESTADOS.equipos) {
+    for (const [canal, nombre, mb] of (e.shorts_locales || [])) {
+      if (canal === v.canal && fechaDeNombre(nombre) === v.fecha) return {equipo: e.equipo, nombre: nombre, mb: mb};
+    }
+  }
+  return null;
+}
+const idDrive = (s) => /^[\w-]+$/.test(s || '') ? s : '';
+
+function botonesDrive(id, nombre) {
+  return '<a class="btn fuerte" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=' + id + '">⬇ Descargar</a>' +
+         '<a class="btn sec" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">Abrir</a>' +
+         (nombre ? '<span class="mu">' + esc(nombre) + '</span>' : '');
+}
+
+function acciones(v) {
+  let id = idDrive(v.archivo && v.archivo.id), nombre = v.archivo && v.archivo.nombre;
+  const p = PEDIDOS[v.id], r = p && RESP[p.id];
+  if (!id && r && r.estado === 'listo') { id = idDrive(r.drive_id); nombre = r.nombre; }
+  if (id) return botonesDrive(id, nombre);
+  if (p) {
+    if (!r) return '<span class="est">⏳ Pedido enviado: esperando a ' + esc(p.equipo) + '…</span>';
+    if (r.estado === 'error') return '<span class="est mal">⚠ ' + esc(r.mensaje || 'Falló') + '</span><button data-reintentar="' + esc(v.id) + '">Reintentar</button>';
+    return '<span class="est">⏳ ' + esc(p.equipo) + ': ' + (ET[r.estado] || esc(r.estado)) + '</span>';
+  }
+  const l = localDe(v);
+  if (l) return '<button class="fuerte" data-enviar="' + esc(v.id) + '">☁ Mandar a Drive</button><span class="mu">en ' + esc(l.equipo) + ' · ' + l.mb + ' MB</span>';
+  return '<span class="mu">Sin MP4 todavía</span>';
+}
+
+function pintarShorts() {
+  const hoy = iso(new Date()), el = document.getElementById('v-shorts');
+  const fin = sumar(semana, 6);
+  let html = '<div class="semana"><button onclick="moverSemana(-1)">‹</button><b>' + corta(semana) + ' – ' + corta(fin) +
+    '</b><button onclick="moverSemana(1)">›</button><button onclick="moverSemana(0)">Hoy</button></div>';
+  if (!SHORTS) { el.innerHTML = html + '<div class="mu">Cargando…</div>'; return; }
+  if (SHORTS.error) html += '<div class="aviso">' + esc(SHORTS.error) + '</div>';
+  const dias = {};
+  SHORTS.videos.forEach((v) => (dias[v.fecha] = dias[v.fecha] || []).push(v));
+  const fechas = Object.keys(dias).sort();
+  if (!fechas.length && !SHORTS.error) html += '<div class="tarj mu">No hay videos programados esta semana.</div>';
+  fechas.forEach((f) => {
+    html += '<div class="dia' + (f === hoy ? ' hoy' : '') + '">' + deIso(f).toLocaleDateString('es', {weekday: 'long', day: 'numeric', month: 'short'}) + (f === hoy ? ' · hoy' : '') + '</div>';
+    dias[f].forEach((v) => {
+      const c = CANALES[v.canal] || [v.canal, '#888'];
+      const chips = REDES.map(([red, letra]) => {
+        const est = v.fecha < hoy ? 'publicado' : (v.redes && v.redes[red]) || 'pendiente';
+        return '<span class="red ' + est + '" title="' + red + ': ' + est + '">' + letra + '</span>';
+      }).join('');
+      html += '<div class="v" style="--c:' + c[1] + '"><div class="mu">' + esc(c[0]) + '</div><div class="t">' + esc(v.titulo) +
+        '</div><div class="redes">' + chips + '</div><div class="acc">' + acciones(v) + '</div></div>';
+    });
+  });
+  el.innerHTML = html;
+}
+
+function moverSemana(n) { semana = n === 0 ? lunes(new Date()) : sumar(semana, 7 * n); SHORTS = null; pintarShorts(); cargarShorts(); }
+
+async function cargarShorts() {
+  const pedida = iso(semana), clave = 'shorts-' + pedida;
+  try {
+    const r = await api('shorts', {desde: pedida});
+    if (!r.error) guardarCache(clave, r);
+    if (pedida === iso(semana)) { SHORTS = r; pintarShorts(); }
+  } catch (e) {
+    if (e instanceof ErrorCodigo) return pantallaConfig('El código ya no vale. Abre el enlace de configuración nuevo.');
+    const c = leerCache(clave);
+    if (c) { mostrarSinRed(c.t); if (pedida === iso(semana)) { SHORTS = c.datos; pintarShorts(); } }
+    else document.getElementById('aviso').textContent = 'Sin conexión y sin datos guardados de esta semana.';
+  }
+}
+
+async function enviar(vid) {
+  const v = (SHORTS.videos || []).find((x) => x.id === vid), l = v && localDe(v);
+  if (!l) return;
+  const e = ESTADOS.equipos.find((x) => x.equipo === l.equipo);
+  if (e && !enLinea(e) && !confirm(l.equipo + ' parece apagada. El pedido esperará hasta que se encienda (3 días como máximo). ¿Pedirlo igual?')) return;
+  try {
+    const r = await api('pedido', {equipo: l.equipo, accion: 'shorts_enviar', video: vid});
+    if (r.error) throw new Error(r.error);
+    PEDIDOS[vid] = {id: r.id, equipo: l.equipo, creado: Date.now()}; escribir('pedidos', PEDIDOS); pintarShorts(); vigilar();
+  } catch (err) { document.getElementById('aviso').textContent = 'No se pudo crear el pedido: ' + err.message; }
+}
+
+// Pregunta cada pocos segundos cómo van los pedidos que aún no terminaron.
+async function vigilar() {
+  clearTimeout(pulso);
+  Object.keys(PEDIDOS).forEach((k) => { if (Date.now() - PEDIDOS[k].creado > 3 * 864e5) delete PEDIDOS[k]; });
+  escribir('pedidos', PEDIDOS);
+  const abiertos = Object.keys(PEDIDOS).filter((k) => { const r = RESP[PEDIDOS[k].id]; return !r || r.estado === 'recibido' || r.estado === 'en_curso'; });
+  if (!abiertos.length || !CFG) return;
+  try {
+    const resp = await api('respuestas', {ids: Object.keys(PEDIDOS).map((k) => PEDIDOS[k].id).join(',')});
+    if (!resp.error) { Object.assign(RESP, resp); if (pestana === 'shorts') pintarShorts(); }
+    pulso = setTimeout(vigilar, 6000);
+  } catch (e) { pulso = setTimeout(vigilar, 15000); }
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.dataset.enviar) enviar(b.dataset.enviar);
+  if (b.dataset.reintentar) { delete PEDIDOS[b.dataset.reintentar]; escribir('pedidos', PEDIDOS); pintarShorts(); }
+});
+
+// ---------- General ----------
+function ir(p) {
+  pestana = p;
+  ['equipos', 'shorts'].forEach((x) => {
+    document.getElementById('v-' + x).style.display = x === p ? '' : 'none';
+    document.getElementById('p-' + x).classList.toggle('on', x === p);
+  });
+  if (p === 'shorts') { pintarShorts(); if (!SHORTS) cargarShorts(); }
+}
+
+function pintarEquipos(r, desdeCache) {
+  ESTADOS = Object.assign({}, r, {ahora: new Date().toISOString()});  // la hora del teléfono: lo guardado no «rejuvenece» a las PCs
+  document.getElementById('hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es', {hour: '2-digit', minute: '2-digit'});
+  document.getElementById('aviso').textContent = r.error || '';
+  document.getElementById('v-equipos').innerHTML = r.equipos.map(tarjeta).join('');
+  if (pestana === 'shorts') pintarShorts();
+}
+
+async function cargar(manual) {
+  if (!CFG) return;
+  const b = document.getElementById('ref'); b.disabled = true; b.textContent = 'Actualizando…';
+  try {
+    const r = await api('estados');
+    if (!r.error) guardarCache('estados', r);
+    mostrarSinRed(0);
+    pintarEquipos(r);
+  } catch (e) {
+    if (e instanceof ErrorCodigo) pantallaConfig('El código ya no vale. Abre el enlace de configuración nuevo.');
+    else {
+      const c = leerCache('estados');
+      if (c) { pintarEquipos(c.datos); mostrarSinRed(c.t); }
+      else document.getElementById('aviso').textContent = 'No se pudo leer: ' + e.message;
+    }
+  }
+  b.disabled = false; b.textContent = '↻ Actualizar';
+  if (manual && pestana === 'shorts') { SHORTS = null; pintarShorts(); cargarShorts(); }
+}
+
+function iniciar() {
+  document.getElementById('config').style.display = 'none';
+  document.getElementById('app').style.display = '';
+  cargar(false); vigilar();
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+leerEnlace();
+if (CFG) { iniciar(); setInterval(() => { if (!document.hidden) cargar(false); }, 60000); }
+else pantallaConfig();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && CFG) cargar(false); });
+</script>
+</body>
+</html>
