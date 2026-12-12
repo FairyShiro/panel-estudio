@@ -10,101 +10,241 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Estudio</title>
 <style>
-  :root{--fondo:#0b1220;--card:#111a2e;--linea:#23304d;--tx:#e8eefc;--mu:#8fa1c7;--ok:#34d399;--mal:#f87171;--aviso:#fbbf24;--acento:#ff7a45}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--fondo);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px 12px 80px;padding-top:max(12px,env(safe-area-inset-top))}
-  h1{font-size:18px;margin:4px 0 10px;display:flex;align-items:center;gap:8px}
-  h1 button{margin-left:auto}
-  button,a.btn{background:var(--card);color:var(--tx);border:1px solid var(--linea);border-radius:10px;padding:7px 12px;font-size:14px;text-decoration:none;display:inline-block;font-family:inherit}
+  :root{--fondo:#0b1220;--card:#111a2e;--card2:#16213b;--linea:#23304d;--tx:#e8eefc;--mu:#8fa1c7;--ok:#34d399;--mal:#f87171;--aviso:#fbbf24;--acento:#ff7a45;--r:18px;--suave:cubic-bezier(.2,.8,.2,1)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{overscroll-behavior-y:contain}
+  body{margin:0;color:var(--tx);font:15px/1.42 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(900px 420px at 85% -120px,rgba(255,122,69,.10),transparent 70%),radial-gradient(700px 400px at -10% 10%,rgba(79,114,255,.10),transparent 70%),var(--fondo);
+    background-attachment:fixed;padding:0 12px calc(86px + env(safe-area-inset-bottom))}
+
+  /* Cabecera fija */
+  .cab-app{position:sticky;top:0;z-index:20;margin:0 -12px 10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;
+    background:rgba(11,18,32,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(35,48,77,.7)}
+  .cab-app h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.2px}
+  .cab-app .mu{margin-left:auto;font-size:11.5px;text-align:right}
+  button,a.btn{background:var(--card);color:var(--tx);border:1px solid var(--linea);border-radius:12px;padding:8px 13px;font-size:14px;text-decoration:none;display:inline-block;font-family:inherit;
+    transition:transform .12s var(--suave),background .2s,border-color .2s,opacity .2s;touch-action:manipulation}
+  button:active,a.btn:active,.tile:active{transform:scale(.95)}
   button:disabled{opacity:.5}
+  #ref{width:38px;height:38px;padding:0;border-radius:50%;font-size:18px;line-height:1;display:grid;place-items:center;flex:none}
+  #ref.gira{animation:gira .8s linear infinite}
   input{width:100%;background:#0a1122;color:var(--tx);border:1px solid var(--linea);border-radius:10px;padding:9px 11px;font-size:14px;margin:4px 0 10px}
-  .pestanas{display:flex;gap:6px;margin-bottom:10px}
-  .pestanas button{flex:1;padding:9px}
-  .pestanas button.on{border-color:var(--acento);background:rgba(255,122,69,.15)}
-  .tarj{background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:13px 14px;margin-bottom:12px}
+
+  /* Barra de pestañas abajo */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    background:rgba(11,18,32,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--linea)}
+  .tabs .ind{position:absolute;top:0;left:8px;width:calc((100% - 16px)/4);height:3px;display:block;pointer-events:none}
+  .tabs .ind::after{content:"";display:block;width:34px;height:3px;margin:0 auto;border-radius:0 0 4px 4px;background:var(--acento);box-shadow:0 2px 14px var(--acento)}
+  .tabs .ind{transform:translateX(calc(var(--n,0)*100%));transition:transform .35s var(--suave)}
+  .tabs button{flex:1;background:none;border:0;border-radius:12px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--mu);font-size:11px}
+  .tabs button .ic{font-size:21px;line-height:1.1;transition:transform .3s var(--suave),filter .3s;filter:grayscale(.85) opacity(.75)}
+  .tabs button.on{color:var(--tx)}
+  .tabs button.on .ic{transform:translateY(-2px) scale(1.14);filter:none}
+
+  /* Tarjetas */
+  .tarj,.tile,.dinero,.rd,.v,.vj{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--linea);box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .tarj{border-radius:var(--r);padding:14px 15px;margin-bottom:12px}
   .fila{display:flex;align-items:center;gap:8px}
   .fila b{font-size:16px}
-  .punto{width:10px;height:10px;border-radius:50%;background:var(--mal)}
-  .punto.si{background:var(--ok)}
+  .punto{width:10px;height:10px;border-radius:50%;background:var(--mal);flex:none}
+  .punto.si{background:var(--ok);animation:pulso 2.2s infinite}
   .mu{color:var(--mu);font-size:12.5px}
   .disco{margin-top:11px}
   .barra{height:9px;background:#0a1122;border-radius:6px;overflow:hidden;margin:4px 0 2px}
-  .barra i{display:block;height:100%;background:var(--ok)}
-  .barra i.poco{background:var(--aviso)}.barra i.critico{background:var(--mal)}
-  .aviso{color:var(--aviso);font-size:13px}
-  .semana{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .semana b{flex:1;text-align:center}
-  .dia{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 2px 6px}
-  .dia.hoy{color:var(--acento)}
-  .v{background:var(--card);border:1px solid var(--linea);border-left:5px solid var(--c,#888);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-  .v .t{font-size:14px;margin:2px 0 6px;overflow-wrap:anywhere}
-  .redes{display:flex;gap:5px;margin-bottom:8px}
-  .red{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#0a1122;color:var(--mu);border:1px solid var(--linea)}
+  .barra i{display:block;height:100%;background:linear-gradient(90deg,#22c58b,var(--ok));border-radius:6px;transform-origin:left}
+  .barra i.poco{background:linear-gradient(90deg,#e0a30f,var(--aviso))}.barra i.critico{background:linear-gradient(90deg,#e04848,var(--mal))}
+  .aviso{color:var(--aviso);font-size:13px;margin-bottom:6px}
+  .sinred{background:rgba(251,191,36,.12);border:1px solid var(--aviso);color:var(--aviso);border-radius:12px;padding:7px 11px;font-size:13px;margin-bottom:10px}
+  .seccion{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:18px 2px 9px}
+
+  /* Resumen de inicio */
+  .resumen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .tile{border-radius:var(--r);padding:12px 13px;text-align:left;display:block;width:100%;min-height:92px;position:relative;overflow:hidden}
+  .tile::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--k,var(--linea))}
+  .tile .et{font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+  .tile .gr{font-size:25px;font-weight:700;line-height:1.15;margin:3px 0 1px;color:var(--k,var(--tx))}
+  .tile .pq{font-size:12px;color:var(--mu);overflow-wrap:anywhere}
+
+  /* Shorts */
+  .semana{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .semana b{flex:1;text-align:center;font-size:15px}
+  .semana button{min-width:42px;height:38px;padding:0 10px}
+  .atajos{display:flex;gap:8px;margin:0 0 10px}.atajos button,.atajos label{flex:1;text-align:center;font-size:13px;padding:8px 4px}
+  .atajos label{position:relative;border:1px solid var(--linea);border-radius:12px;background:var(--card);color:var(--tx);cursor:pointer;transition:transform .12s var(--suave)}
+  .atajos label:active{transform:scale(.95)}
+  .atajos input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+  .dia{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin:15px 2px 7px}
+  .dia.hoy{color:var(--acento);font-weight:700}
+  .v{border-left:5px solid var(--c,#888);border-radius:14px;padding:11px 13px;margin-bottom:9px}
+  .v .t{font-size:14.5px;margin:2px 0 7px;overflow-wrap:anywhere}
+  .redes{display:flex;gap:6px;margin-bottom:9px}
+  .red{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#0a1122;color:var(--mu);border:1px solid var(--linea)}
   .red.programado{background:rgba(251,191,36,.18);color:var(--aviso);border-color:var(--aviso)}
   .red.publicado{background:rgba(52,211,153,.18);color:var(--ok);border-color:var(--ok)}
   .acc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .acc .btn.sec,.acc button.sec{background:transparent}
-  .acc .btn.fuerte,.acc button.fuerte{border-color:var(--acento);background:rgba(255,122,69,.15)}
+  .acc .btn.fuerte,.acc button.fuerte,button.fuerte{border-color:var(--acento);background:rgba(255,122,69,.16)}
   .est{font-size:13px}.est.mal{color:var(--mal)}
-  .sinred{background:rgba(251,191,36,.12);border:1px solid var(--aviso);color:var(--aviso);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:10px}
-  details{margin-top:12px}summary{color:var(--mu);font-size:13px}
-  .pestanas button{padding:9px 4px;font-size:13px}
-  .seccion{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:16px 2px 8px}
-  .rd{background:var(--card);border:1px solid var(--linea);border-left:5px solid var(--k,#888);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-  .rd.pas{opacity:.78}
+  details{margin-top:10px}summary{color:var(--mu);font-size:13px;cursor:pointer}
+
+  /* Reddit */
+  .rd{border-left:5px solid var(--k,#888);border-radius:14px;padding:11px 13px;margin-bottom:9px}
+  .rd.pas{opacity:.8}
   .rd .cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .rd .cab b{font-size:14.5px}
-  .pil{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(143,161,199,.15);color:var(--mu);margin-left:auto}
+  .rd .cab b{font-size:15px}
+  .pil{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:rgba(143,161,199,.15);color:var(--mu);margin-left:auto}
   .pil.ok{background:rgba(52,211,153,.18);color:var(--ok)}.pil.soon{background:rgba(251,191,36,.18);color:var(--aviso)}.pil.late{background:rgba(248,113,113,.18);color:var(--mal)}
   .yt{font-size:11px;border-radius:999px;padding:2px 8px;border:1px solid var(--linea);color:var(--mu)}
   .yt.Subido{border-color:var(--ok);color:var(--ok)}.yt.Programado{border-color:var(--aviso);color:var(--aviso)}
-  .seg{display:flex;gap:4px;margin:8px 0 4px}
-  .seg i{flex:1;height:8px;border-radius:4px;background:#0a1122;border:1px solid var(--linea)}
+  .seg{display:flex;gap:4px;margin:9px 0 4px}
+  .seg i{flex:1;height:8px;border-radius:4px;background:#0a1122;border:1px solid var(--linea);transform-origin:left}
   .seg i.ok{background:var(--ok);border-color:var(--ok)}.seg i.now{background:var(--aviso);border-color:var(--aviso)}
   .segn{display:flex;gap:4px;font-size:9.5px;color:var(--mu);text-align:center}.segn span{flex:1}
-  .sig{font-size:12.5px;margin-top:5px}
-  .rd details{margin-top:6px}.rd summary{font-size:12px}
-  .rd .gu{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
-  .chip{padding:5px 11px;font-size:13px;border-radius:999px}
-  .chip.on{border-color:var(--acento);background:rgba(255,122,69,.15)}
-  .dinero{background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:12px 14px;margin-bottom:10px}
-  .dinero .gr{font-size:24px;font-weight:700;color:var(--ok)}
-  .serie{display:flex;align-items:baseline;gap:8px;font-size:15px;margin:16px 2px 8px}.serie small{color:var(--mu);font-size:12px}
-  .vj{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-  .vj .t{font-size:14px;overflow-wrap:anywhere}.vj .t b{color:var(--acento);margin-right:6px}
-  .vj .fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
-  select{background:#0a1122;color:var(--tx);border:1px solid var(--linea);border-radius:9px;padding:6px 8px;font-size:14px;font-family:inherit}
-  .m{font-size:11.5px;color:var(--mu);border:1px solid var(--linea);border-radius:999px;padding:2px 8px}
+  .sig{font-size:13px;margin-top:6px}
+  .rd details{margin-top:6px}.rd summary{font-size:12.5px}
+  .rd .gu{font-size:13px;margin:6px 0;overflow-wrap:anywhere}
+
+  /* Viajando */
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{padding:6px 13px;font-size:13px;border-radius:999px}
+  .chip.on{border-color:var(--acento);background:rgba(255,122,69,.16)}
+  .dinero{border-radius:var(--r);padding:14px 16px;margin-bottom:12px;border-color:rgba(52,211,153,.35)}
+  .dinero .gr{font-size:30px;font-weight:700;color:var(--ok);line-height:1.15}
+  .serie{display:flex;align-items:baseline;gap:8px;font-size:15px;margin:18px 2px 9px}.serie small{color:var(--mu);font-size:12px}
+  .vj{border-radius:14px;padding:11px 13px;margin-bottom:9px}
+  .vj .t{font-size:14.5px;overflow-wrap:anywhere}.vj .t b{color:var(--acento);margin-right:6px}
+  .vj .fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+  select{background:#0a1122;color:var(--tx);border:1px solid var(--linea);border-radius:10px;padding:7px 9px;font-size:14px;font-family:inherit}
+  select[data-antes=aprobado]{border-color:var(--ok);color:var(--ok)}select[data-antes=edicion]{border-color:var(--acento);color:var(--acento)}
+  select[data-antes=enviado],select[data-antes=correcciones]{border-color:var(--aviso);color:var(--aviso)}
+  .m{font-size:11.5px;color:var(--mu);border:1px solid var(--linea);border-radius:999px;padding:2px 9px}
   .m.paga{color:var(--ok);border-color:var(--ok)}.m.debe{color:var(--aviso);border-color:var(--aviso)}.m.edita{color:var(--acento);border-color:var(--acento)}
+
+  /* Esqueletos de carga */
+  .esq{height:84px;border-radius:14px;margin-bottom:10px;background:linear-gradient(100deg,var(--card) 30%,#1b2845 50%,var(--card) 70%);background-size:300% 100%;animation:brillo 1.4s linear infinite;border:1px solid var(--linea)}
+  .esq.alto{height:112px}
+
+  /* Entrada animada de las listas (solo al cambiar de pantalla o de semana) */
+  .entra>*{animation:sube .45s var(--suave) both;animation-delay:calc(var(--i,0)*42ms)}
+  .ent-d>*{animation:desdeDer .36s var(--suave) both;animation-delay:calc(var(--i,0)*30ms)}
+  .ent-i>*{animation:desdeIzq .36s var(--suave) both;animation-delay:calc(var(--i,0)*30ms)}
+  .entra .barra i{animation:llenar .9s .2s var(--suave) both}
+  .entra .seg i{animation:llenar .5s var(--suave) both}
+  .entra .seg i:nth-child(1){animation-delay:.18s}.entra .seg i:nth-child(2){animation-delay:.25s}.entra .seg i:nth-child(3){animation-delay:.32s}.entra .seg i:nth-child(4){animation-delay:.39s}.entra .seg i:nth-child(5){animation-delay:.46s}
+  @keyframes sube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes desdeDer{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+  @keyframes desdeIzq{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+  @keyframes llenar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes brillo{to{background-position:-300% 0}}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+
+  /* Tirar para actualizar */
+  #ptr{position:fixed;top:64px;left:50%;width:38px;height:38px;margin-left:-19px;z-index:25;border-radius:50%;background:var(--card2);border:1px solid var(--linea);
+    display:grid;place-items:center;font-size:18px;opacity:0;transform:translateY(-50px);pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  #ptr.lista{border-color:var(--ok);color:var(--ok)}
+
+  /* Hoja de confirmación y aviso breve */
+  #velo{position:fixed;inset:0;z-index:40;background:rgba(3,6,14,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+  #velo.abierto{opacity:1;pointer-events:auto}
+  #hoja{position:fixed;left:0;right:0;bottom:0;z-index:41;background:var(--card2);border:1px solid var(--linea);border-bottom:0;border-radius:22px 22px 0 0;
+    padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .35s var(--suave)}
+  #hoja.abierta{transform:none}
+  #hoja .asa{width:42px;height:4px;border-radius:2px;background:var(--linea);margin:0 auto 14px}
+  #hoja b{font-size:17px}#hoja p{margin:6px 0 16px;font-size:14px;white-space:pre-line}
+  #hoja .dosb{display:flex;gap:10px}#hoja .dosb button{flex:1;padding:12px;font-size:15px}
+  #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));z-index:50;max-width:88%;transform:translate(-50%,30px);opacity:0;pointer-events:none;
+    background:#1b2742;border:1px solid var(--linea);border-radius:14px;padding:10px 15px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .3s var(--suave),opacity .3s}
+  #toast.on{transform:translate(-50%,0);opacity:1}#toast.mal{border-color:var(--mal);color:#ffd0d0}
+
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>🎬 Estudio <button id="ref" onclick="cargar(true)">↻ Actualizar</button></h1>
+<header class="cab-app"><h1>🎬 Estudio</h1><span id="hora" class="mu"></span><button id="ref" onclick="cargar(true)" aria-label="Actualizar">↻</button></header>
+<div id="ptr">↓</div>
 <div id="config" style="display:none"></div>
 <div id="app">
-  <div class="pestanas"><button id="p-equipos" class="on" onclick="ir('equipos')">💻 Equipos</button><button id="p-reddit" onclick="ir('reddit')">📖 Reddit</button><button id="p-shorts" onclick="ir('shorts')">📱 Shorts</button><button id="p-viajando" onclick="ir('viajando')">✈️ Viajando</button></div>
   <div id="sinred" class="sinred" style="display:none"></div>
   <div id="aviso" class="aviso"></div>
-  <div id="hora" class="mu" style="margin:-2px 0 10px"></div>
   <div id="v-equipos"></div>
   <div id="v-reddit" style="display:none"></div>
-  <div id="v-shorts" style="display:none"></div>
+  <div id="v-shorts" style="display:none">
+    <div class="semana"><button onclick="moverSemana(-1)" aria-label="Semana anterior">‹</button><b id="sh-sem"></b><button onclick="moverSemana(1)" aria-label="Semana siguiente">›</button><button onclick="moverSemana(0)">Hoy</button></div>
+    <div class="atajos"><button onclick="irAlFinal()">⏭ Última programada</button><label>📅 Elegir fecha<input type="date" id="sh-fecha" onchange="irAFecha(this.value)"></label></div>
+    <div id="sh-lista"></div>
+  </div>
   <div id="v-viajando" style="display:none"></div>
+  <nav class="tabs" id="tabs"><i class="ind"></i>
+    <button id="p-equipos" class="on" onclick="ir('equipos')"><span class="ic">🏠</span>Inicio</button>
+    <button id="p-reddit" onclick="ir('reddit')"><span class="ic">📖</span>Reddit</button>
+    <button id="p-shorts" onclick="ir('shorts')"><span class="ic">📱</span>Shorts</button>
+    <button id="p-viajando" onclick="ir('viajando')"><span class="ic">✈️</span>Viajando</button>
+  </nav>
 </div>
+<div id="velo"></div><div id="hoja"></div><div id="toast"></div>
 <script>
+const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MIN_ACTIVO = 6;  // minutos sin «visto» para considerar apagada la PC
 const CANALES = {viajes: ['Mundo en 1 Minuto', '#c9a227'], misterios: ['Misterios y Enigmas', '#d0607c'],
                  tecnologia: ['Bit a Bit', '#00c2d8'], 'otra-cara': ['La Otra Cara', '#a78bda']};
 const REDES = [['tiktok', 'T'], ['youtube', 'Y'], ['instagram', 'I'], ['facebook', 'F']];
 const ET = {recibido: 'Lo recibió', en_curso: 'Subiendo a Drive…'};
+const ORDEN_PESTANAS = ['equipos', 'reddit', 'shorts', 'viajando'];
 
 const leer = (k, defecto) => { try { const v = localStorage.getItem(k); return v == null ? defecto : JSON.parse(v); } catch (e) { return defecto; } };
 const escribir = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const toque = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} };
 
-let pestana = 'equipos', ESTADOS = {equipos: [], ahora: new Date().toISOString()}, SHORTS = null, pulso = null;
+let pestana = 'equipos', ESTADOS = {equipos: [], ahora: new Date().toISOString()}, SHORTS = null, pulso = null, dirSemana = 0;
 let semana = lunes(new Date()), PEDIDOS = leer('pedidos', {}), RESP = {}, CFG = leer('cfg', null);
+
+// ---------- Pintado con animación (solo cuando cambia de pantalla; no al refrescar los mismos datos) ----------
+function poner(id, html, clave, clase) {
+  const el = $(id);
+  if (el._h === html) return;                       // nada cambió: no se toca (se conserva lo abierto y el scroll)
+  const nueva = el.dataset.clave !== clave;
+  el._h = html; el.dataset.clave = clave;
+  el.innerHTML = html;
+  el.classList.remove('entra', 'ent-d', 'ent-i');
+  if (nueva) {
+    el.classList.add(clase || 'entra');
+    [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 9)));
+  }
+  animarNumeros(el, nueva);
+}
+function olvidar(id) { const el = $(id); if (el) { el.dataset.clave = ''; } }
+const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animarNumeros(el, animar) {
+  el.querySelectorAll('[data-cuenta]').forEach((n) => {
+    const fin = +n.dataset.cuenta, f = n.dataset.fmt === 'dinero' ? dinero : (x) => String(Math.round(x));
+    n.textContent = f(fin);
+    if (!animar || sinMovimiento()) return;
+    n.textContent = f(0);
+    const t0 = performance.now(), dur = 800;
+    const paso = (t) => { const k = Math.min(1, (t - t0) / dur); n.textContent = f(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  });
+}
+const esqueleto = (n) => Array.from({length: n || 4}, (_, i) => '<div class="esq' + (i === 0 ? ' alto' : '') + '"></div>').join('');
+
+// Aviso breve y hoja de confirmación
+let _toast = 0;
+function avisar(texto, mal) {
+  const t = $('toast'); t.textContent = texto; t.className = (mal ? 'mal ' : '') + 'on';
+  clearTimeout(_toast); _toast = setTimeout(() => t.classList.remove('on'), 3800);
+}
+function confirmar(titulo, texto, ok) {
+  return new Promise((res) => {
+    const h = $('hoja'), v = $('velo');
+    h.innerHTML = '<div class="asa"></div><b>' + esc(titulo) + '</b><p class="mu">' + esc(texto || '') + '</p><div class="dosb"><button data-no>Cancelar</button><button class="fuerte" data-ok>' + esc(ok || 'Confirmar') + '</button></div>';
+    const cerrar = (r) => { h.classList.remove('abierta'); v.classList.remove('abierto'); h.onclick = v.onclick = null; res(r); };
+    h.onclick = (e) => { if (e.target.closest('[data-ok]')) { toque(14); cerrar(true); } else if (e.target.closest('[data-no]')) cerrar(false); };
+    v.onclick = () => cerrar(false);
+    requestAnimationFrame(() => { h.classList.add('abierta'); v.classList.add('abierto'); });
+  });
+}
 
 // ---------- Conexión con la API (Apps Script) ----------
 class ErrorCodigo extends Error {}
@@ -122,7 +262,7 @@ async function api(fn, params) {
 function guardarCache(clave, datos) { escribir('cache-' + clave, {t: Date.now(), datos: datos}); }
 function leerCache(clave) { return leer('cache-' + clave, null); }
 function mostrarSinRed(t) {
-  const el = document.getElementById('sinred');
+  const el = $('sinred');
   el.style.display = t ? '' : 'none';
   if (t) el.textContent = 'Sin conexión: se muestran los datos de ' + hace(new Date(t).toISOString(), new Date().toISOString()) + '.';
 }
@@ -142,15 +282,15 @@ function leerEnlace() {
 }
 
 function pantallaConfig(mensaje) {
-  document.getElementById('app').style.display = 'none';
-  const c = document.getElementById('config'); c.style.display = '';
+  $('app').style.display = 'none';
+  const c = $('config'); c.style.display = '';
   c.innerHTML = '<div class="tarj"><b>Falta conectar la app</b><p class="mu">' + esc(mensaje || 'Abre aquí el enlace de configuración que te da Apps Script (función «enlaceConfiguracion»). Solo se hace una vez.') +
     '</p><details><summary>Escribirlo a mano</summary><input id="c-url" placeholder="Dirección de la API (…/exec)"><input id="c-tok" placeholder="Código">' +
     '<button onclick="guardarManual()">Guardar</button></details></div>';
 }
 
 function guardarManual() {
-  const u = document.getElementById('c-url').value.trim(), t = document.getElementById('c-tok').value.trim();
+  const u = $('c-url').value.trim(), t = $('c-tok').value.trim();
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) || !/^\w{20,}$/.test(t)) { alert('La dirección o el código no tienen el formato correcto.'); return; }
   CFG = {u: u, t: t}; escribir('cfg', CFG); iniciar();
 }
@@ -170,7 +310,7 @@ function hace(iso_, ahora) {
 }
 function fechaDeNombre(n) { const m = /^(\d\d)-(\d\d)-(\d\d)-VID/i.exec(n); return m ? '20' + m[3] + '-' + m[2] + '-' + m[1] : ''; }
 
-// ---------- Equipos ----------
+// ---------- Inicio: resumen y equipos ----------
 const enLinea = (e) => (new Date(ESTADOS.ahora) - new Date(e.visto)) / 60000 <= MIN_ACTIVO;
 
 function tarjeta(e) {
@@ -187,6 +327,43 @@ function tarjeta(e) {
     '</b><span class="mu" style="margin-left:auto">' + (activo ? 'en línea' : 'apagada o sin conexión') + '</span></div>' +
     '<div class="mu">Visto ' + hace(e.visto, ESTADOS.ahora) + ' · estudio v' + esc(e.version_estudio) +
     (e.estudio_abierto ? ' · abierto' : '') + '</div>' + t + discos + '</div>';
+}
+
+function resumen() {
+  const hoy = iso(new Date()), eqs = ESTADOS.equipos || [];
+  const activos = eqs.filter(enLinea).length;
+  const tEq = '<button class="tile" style="--k:' + (activos === eqs.length && eqs.length ? 'var(--ok)' : activos ? 'var(--aviso)' : 'var(--mal)') + '" onclick="ir(\'equipos\');window.scrollTo({top:document.body.scrollHeight,behavior:\'smooth\'})">' +
+    '<div class="et">Equipos</div><div class="gr">' + activos + '/' + eqs.length + '</div><div class="pq">en línea ahora</div></button>';
+
+  let tRd = '<button class="tile" onclick="ir(\'reddit\')"><div class="et">Reddit</div><div class="gr">—</div><div class="pq">sin datos aún</div></button>';
+  const rd = redditDe(ESTADOS);
+  if (rd) {
+    const dias = rd.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const d = dias.find((x) => x.fecha === hoy) || dias.find((x) => x.fecha > hoy);
+    if (d) { const e = estadoDiaRd(d.resumen);
+      tRd = '<button class="tile" style="--k:' + COLOR_RD[e.clave] + '" onclick="ir(\'reddit\')"><div class="et">Reddit · ' + (d.fecha === hoy ? 'hoy' : corta(deIso(d.fecha))) + '</div><div class="gr">' + e.etiqueta + '</div><div class="pq">' + esc(e.siguiente) + '</div></button>'; }
+  }
+
+  const sh = SHORTS || (leerCache('shorts-todo') || {}).datos;
+  let tSh = '<button class="tile" onclick="ir(\'shorts\')"><div class="et">Shorts</div><div class="gr">—</div><div class="pq">cargando…</div></button>';
+  if (sh && sh.videos) {
+    const lun = iso(lunes(new Date())), dom = iso(sumar(lunes(new Date()), 6));
+    const nHoy = sh.videos.filter((v) => v.fecha === hoy).length, nSem = sh.videos.filter((v) => v.fecha >= lun && v.fecha <= dom).length;
+    tSh = '<button class="tile" style="--k:#a78bda" onclick="ir(\'shorts\')"><div class="et">Shorts hoy</div><div class="gr" data-cuenta="' + nHoy + '">' + nHoy + '</div><div class="pq">' + nSem + ' esta semana</div></button>';
+  }
+
+  const vj = VIAJANDO || (leerCache('viajando') || {}).datos;
+  let tVj = '<button class="tile" onclick="ir(\'viajando\')"><div class="et">Te deben</div><div class="gr">—</div><div class="pq">cargando…</div></button>';
+  if (vj && vj.series) {
+    tVj = '<button class="tile" style="--k:var(--ok)" onclick="ir(\'viajando\')"><div class="et">Te deben</div><div class="gr" data-fmt="dinero" data-cuenta="' + (vj.debe * vj.tarifa) + '">' + dinero(vj.debe * vj.tarifa) +
+      '</div><div class="pq">' + vj.debe + (vj.debe === 1 ? ' video' : ' videos') + ' · ' + vj.pendientes + ' por empezar</div></button>';
+  }
+  return '<div class="resumen">' + tRd + tSh + tVj + tEq + '</div>';
+}
+
+function pintarInicio() {
+  if (!ESTADOS.equipos.length && !ESTADOS._listo) { poner('v-equipos', esqueleto(4), 'esq'); return; }
+  poner('v-equipos', resumen() + '<div class="seccion">Equipos</div>' + ESTADOS.equipos.map(tarjeta).join(''), 'eq');
 }
 
 // ---------- Shorts ----------
@@ -222,14 +399,13 @@ function acciones(v) {
 }
 
 function pintarShorts() {
-  const hoy = iso(new Date()), el = document.getElementById('v-shorts');
-  const fin = sumar(semana, 6);
-  let html = '<div class="semana"><button onclick="moverSemana(-1)">‹</button><b>' + corta(semana) + ' – ' + corta(fin) +
-    '</b><button onclick="moverSemana(1)">›</button><button onclick="moverSemana(0)">Hoy</button></div>';
-  if (!SHORTS) { el.innerHTML = html + '<div class="mu">Cargando…</div>'; return; }
-  if (SHORTS.error) html += '<div class="aviso">' + esc(SHORTS.error) + '</div>';
+  const hoy = iso(new Date()), fin = sumar(semana, 6), desde = iso(semana), hasta = iso(fin);
+  $('sh-sem').textContent = corta(semana) + ' – ' + corta(fin);
+  $('sh-fecha').value = desde;
+  if (!SHORTS) { poner('sh-lista', esqueleto(4), 'esq'); return; }
+  let html = SHORTS.error ? '<div class="aviso">' + esc(SHORTS.error) + '</div>' : '';
   const dias = {};
-  SHORTS.videos.forEach((v) => (dias[v.fecha] = dias[v.fecha] || []).push(v));
+  SHORTS.videos.filter((v) => v.fecha >= desde && v.fecha <= hasta).forEach((v) => (dias[v.fecha] = dias[v.fecha] || []).push(v));
   const fechas = Object.keys(dias).sort();
   if (!fechas.length && !SHORTS.error) html += '<div class="tarj mu">No hay videos programados esta semana.</div>';
   fechas.forEach((f) => {
@@ -244,22 +420,29 @@ function pintarShorts() {
         '</div><div class="redes">' + chips + '</div><div class="acc">' + acciones(v) + '</div></div>';
     });
   });
-  el.innerHTML = html;
+  poner('sh-lista', html, 'sem-' + desde, dirSemana > 0 ? 'ent-d' : dirSemana < 0 ? 'ent-i' : 'entra');
 }
 
-function moverSemana(n) { semana = n === 0 ? lunes(new Date()) : sumar(semana, 7 * n); SHORTS = null; pintarShorts(); cargarShorts(); }
+function irSemana(nueva) { dirSemana = nueva > semana ? 1 : nueva < semana ? -1 : 0; semana = nueva; toque(6); pintarShorts(); dirSemana = 0; }
+function moverSemana(n) { irSemana(n === 0 ? lunes(new Date()) : sumar(semana, 7 * n)); }
+function irAFecha(f) { if (f) irSemana(lunes(deIso(f))); }
+function irAlFinal() {
+  const fechas = ((SHORTS && SHORTS.videos) || []).map((v) => v.fecha).sort();
+  if (fechas.length) irSemana(lunes(deIso(fechas[fechas.length - 1])));
+}
 
-async function cargarShorts() {
-  const pedida = iso(semana), clave = 'shorts-' + pedida;
+// Se traen todos los videos con fecha de una vez: cambiar de semana ya no espera a Google.
+async function cargarShorts(quieto) {
+  const c = leerCache('shorts-todo');
+  if (c && !SHORTS) { SHORTS = c.datos; if (pestana === 'shorts') pintarShorts(); }  // primero lo guardado, al instante
   try {
-    const r = await api('shorts', {desde: pedida});
-    if (!r.error) guardarCache(clave, r);
-    if (pedida === iso(semana)) { SHORTS = r; pintarShorts(); }
+    const r = await api('shorts_todo');
+    if (!r.error) guardarCache('shorts-todo', r);
+    SHORTS = r; if (pestana === 'shorts') pintarShorts(); if (pestana === 'equipos') pintarInicio();
   } catch (e) {
     if (e instanceof ErrorCodigo) return pantallaConfig('El código ya no vale. Abre el enlace de configuración nuevo.');
-    const c = leerCache(clave);
-    if (c) { mostrarSinRed(c.t); if (pedida === iso(semana)) { SHORTS = c.datos; pintarShorts(); } }
-    else document.getElementById('aviso').textContent = 'Sin conexión y sin datos guardados de esta semana.';
+    if (c) { if (!quieto) mostrarSinRed(c.t); }
+    else if (!quieto) $('aviso').textContent = 'Sin conexión y sin datos guardados de Shorts.';
   }
 }
 
@@ -267,12 +450,12 @@ async function enviar(vid) {
   const v = (SHORTS.videos || []).find((x) => x.id === vid), l = v && localDe(v);
   if (!l) return;
   const e = ESTADOS.equipos.find((x) => x.equipo === l.equipo);
-  if (e && !enLinea(e) && !confirm(l.equipo + ' parece apagada. El pedido esperará hasta que se encienda (3 días como máximo). ¿Pedirlo igual?')) return;
+  if (e && !enLinea(e) && !await confirmar(l.equipo + ' parece apagada', 'El pedido esperará hasta que se encienda (3 días como máximo). ¿Pedirlo igual?', 'Pedirlo igual')) return;
   try {
     const r = await api('pedido', {equipo: l.equipo, accion: 'shorts_enviar', video: vid});
     if (r.error) throw new Error(r.error);
-    PEDIDOS[vid] = {id: r.id, equipo: l.equipo, creado: Date.now()}; escribir('pedidos', PEDIDOS); pintarShorts(); vigilar();
-  } catch (err) { document.getElementById('aviso').textContent = 'No se pudo crear el pedido: ' + err.message; }
+    PEDIDOS[vid] = {id: r.id, equipo: l.equipo, creado: Date.now()}; escribir('pedidos', PEDIDOS); toque(14); pintarShorts(); vigilar();
+  } catch (err) { avisar('No se pudo crear el pedido: ' + err.message, true); }
 }
 
 // Pregunta cada pocos segundos cómo van los pedidos que aún no terminaron.
@@ -295,7 +478,6 @@ document.addEventListener('click', (ev) => {
   if (b.dataset.enviar) enviar(b.dataset.enviar);
   if (b.dataset.reintentar) { delete PEDIDOS[b.dataset.reintentar]; escribir('pedidos', PEDIDOS); pintarShorts(); }
 });
-
 
 // ---------- Reddit (tarjetas por día, como Programación pero compactas) ----------
 const ETAPAS_RD = [['guiones', 'Guiones'], ['miniaturas', 'Minis'], ['titulos', 'Títulos'], ['audios', 'Audios'], ['videos', 'Videos']];
@@ -343,14 +525,14 @@ function tarjetaRd(d, hoy) {
 }
 
 function pintarReddit() {
-  const el = document.getElementById('v-reddit'), hoy = iso(new Date());
+  const hoy = iso(new Date());
   const e = redditDe(ESTADOS);
-  if (!e) { el.innerHTML = '<div class="tarj mu">Todavía no hay datos de Reddit. Aparecen cuando una PC tiene el agente con la versión nueva.</div>'; return; }
+  if (!e) { poner('v-reddit', ESTADOS.equipos.length ? '<div class="tarj mu">Todavía no hay datos de Reddit. Aparecen cuando una PC tiene el agente con la versión nueva.</div>' : esqueleto(4), 'rd-vacio'); return; }
   const dias = e.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
   const prox = dias.filter((d) => d.fecha >= hoy), pas = dias.filter((d) => d.fecha < hoy).reverse();
-  el.innerHTML = '<div class="seccion">Hoy y próximos</div>' + (prox.length ? prox.map((d) => tarjetaRd(d, hoy)).join('') : '<div class="tarj mu">No hay días programados.</div>') +
+  poner('v-reddit', '<div class="seccion">Hoy y próximos</div>' + (prox.length ? prox.map((d) => tarjetaRd(d, hoy)).join('') : '<div class="tarj mu">No hay días programados.</div>') +
     (pas.length ? '<div class="seccion">Anteriores</div>' + pas.map((d) => tarjetaRd(d, hoy)).join('') : '') +
-    '<div class="mu" style="font-size:11px;margin-top:8px">Datos de ' + esc(e.equipo) + ' · ' + hace(e.visto, ESTADOS.ahora) + '</div>';
+    '<div class="mu" style="font-size:11px;margin-top:8px">Datos de ' + esc(e.equipo) + ' · ' + hace(e.visto, ESTADOS.ahora) + '</div>', 'rd');
 }
 
 // ---------- Seguir Viajando ----------
@@ -371,13 +553,12 @@ function tarjetaVj(v) {
 }
 
 function pintarViajando() {
-  const el = document.getElementById('v-viajando');
-  if (!VIAJANDO) { el.innerHTML = '<div class="mu">Cargando…</div>'; return; }
-  if (VIAJANDO.error) { el.innerHTML = '<div class="aviso">' + esc(VIAJANDO.error) + '</div>'; return; }
+  if (!VIAJANDO) { poner('v-viajando', esqueleto(5), 'esq'); return; }
+  if (VIAJANDO.error) { poner('v-viajando', '<div class="aviso">' + esc(VIAJANDO.error) + '</div>', 'vj-error'); return; }
   const V = VIAJANDO, tarifa = V.tarifa;
   const sirve = {activos: (v) => !v.cobrado, cobrar: (v) => !v.cobrado && ENTREGADOS_VJ.indexOf(v.estado) >= 0, todos: () => true}[filtroVj];
   const chip = (k, n) => '<button class="chip' + (filtroVj === k ? ' on' : '') + '" data-filtro-vj="' + k + '">' + n + '</button>';
-  let html = '<div class="dinero"><div class="gr">' + dinero(V.debe * tarifa) + '</div><div class="mu">te deben · ' + V.debe + (V.debe === 1 ? ' video' : ' videos') + '</div>' +
+  let html = '<div class="dinero"><div class="gr" data-fmt="dinero" data-cuenta="' + (V.debe * tarifa) + '">' + dinero(V.debe * tarifa) + '</div><div class="mu">te deben · ' + V.debe + (V.debe === 1 ? ' video' : ' videos') + '</div>' +
     (V.edicion ? '<div class="mu" style="margin-top:6px">' + dinero((V.debe + V.edicion) * tarifa) + ' al entregar ' + V.edicion + ' en edición</div>' : '') +
     '<div class="mu" style="margin-top:6px">' + V.pendientes + ' por empezar</div></div>' +
     '<div class="chips">' + chip('activos', 'Sin cobrar') + chip('cobrar', 'Me deben') + chip('todos', 'Todos') + '</div>';
@@ -386,25 +567,25 @@ function pintarViajando() {
     if (lista.length) html += '<div class="serie"><b>' + esc(s.serie) + '</b><small>' + lista.length + (lista.length === 1 ? ' video' : ' videos') + '</small></div>' + lista.map(tarjetaVj).join('');
   });
   if (!V.series.some((s) => s.videos.some(sirve))) html += '<div class="tarj mu">No hay videos con este filtro.</div>';
-  el.innerHTML = html;
+  poner('v-viajando', html, 'vj-' + filtroVj);
 }
 
-async function cargarViajando() {
+async function cargarViajando(quieto) {
   try {
     const r = await api('viajando');
     if (!r.error) guardarCache('viajando', r);
-    VIAJANDO = r; pintarViajando();
+    VIAJANDO = r; if (pestana === 'viajando') pintarViajando(); if (pestana === 'equipos') pintarInicio();
   } catch (e) {
     if (e instanceof ErrorCodigo) return pantallaConfig('El código ya no vale. Abre el enlace de configuración nuevo.');
     const c = leerCache('viajando');
-    if (c) { mostrarSinRed(c.t); VIAJANDO = c.datos; pintarViajando(); }
-    else document.getElementById('aviso').textContent = 'Sin conexión y sin datos guardados de Seguir Viajando.';
+    if (c) { if (!quieto) mostrarSinRed(c.t); VIAJANDO = c.datos; if (pestana === 'viajando') pintarViajando(); }
+    else if (!quieto) $('aviso').textContent = 'Sin conexión y sin datos guardados de Seguir Viajando.';
   }
 }
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-filtro-vj]');
-  if (b) { filtroVj = b.dataset.filtroVj; pintarViajando(); }
+  if (b) { filtroVj = b.dataset.filtroVj; toque(6); pintarViajando(); }
 });
 
 // Cambiar el estado desde el teléfono: pide confirmar y guarda con la API (mismas reglas que el estudio).
@@ -413,14 +594,16 @@ document.addEventListener('change', async (ev) => {
   if (!s) return;
   const antes = s.dataset.antes, nuevo = s.value;
   if (ocupadoVj) { s.value = antes; return; }
-  if (!confirm('¿Cambiar a «' + EST_VJ[nuevo] + '»?' + (ENTREGADOS_VJ.indexOf(nuevo) >= 0 && ENTREGADOS_VJ.indexOf(antes) < 0 ? '\nQuedará como entregado (por cobrar).' : ''))) { s.value = antes; return; }
+  const aviso = ENTREGADOS_VJ.indexOf(nuevo) >= 0 && ENTREGADOS_VJ.indexOf(antes) < 0 ? 'Quedará como entregado (por cobrar).' : '';
+  if (!await confirmar('¿Cambiar a «' + EST_VJ[nuevo] + '»?', aviso, 'Cambiar')) { s.value = antes; return; }
   ocupadoVj = true; s.disabled = true;
   try {
     const r = await api('viajando_estado', {id: s.dataset.vj, estado: nuevo});
     if (r && r.error && r.error !== 'codigo') throw new Error(r.error);
     await cargarViajando();
+    avisar('Estado cambiado a «' + EST_VJ[nuevo] + '»');
   } catch (e) {
-    alert('No se pudo cambiar: ' + (e.message || e));
+    avisar('No se pudo cambiar: ' + (e.message || e), true);
     s.value = antes; s.disabled = false;
   }
   ocupadoVj = false;
@@ -428,28 +611,33 @@ document.addEventListener('change', async (ev) => {
 
 // ---------- General ----------
 function ir(p) {
+  const antes = pestana;
   pestana = p;
-  ['equipos', 'reddit', 'shorts', 'viajando'].forEach((x) => {
-    document.getElementById('v-' + x).style.display = x === p ? '' : 'none';
-    document.getElementById('p-' + x).classList.toggle('on', x === p);
+  ORDEN_PESTANAS.forEach((x) => {
+    $('v-' + x).style.display = x === p ? '' : 'none';
+    $('p-' + x).classList.toggle('on', x === p);
   });
+  $('tabs').style.setProperty('--n', ORDEN_PESTANAS.indexOf(p));
+  if (antes !== p) { toque(7); window.scrollTo({top: 0}); }
+  ['v-equipos', 'v-reddit', 'v-viajando', 'sh-lista'].forEach(olvidar);   // al volver a entrar, la lista vuelve a animarse
+  if (p === 'equipos') pintarInicio();
   if (p === 'shorts') { pintarShorts(); if (!SHORTS) cargarShorts(); }
   if (p === 'reddit') pintarReddit();
   if (p === 'viajando') { pintarViajando(); cargarViajando(); }
 }
 
-function pintarEquipos(r, desdeCache) {
-  ESTADOS = Object.assign({}, r, {ahora: new Date().toISOString()});  // la hora del teléfono: lo guardado no «rejuvenece» a las PCs
-  document.getElementById('hora').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es', {hour: '2-digit', minute: '2-digit'});
-  document.getElementById('aviso').textContent = r.error || '';
-  document.getElementById('v-equipos').innerHTML = r.equipos.map(tarjeta).join('');
+function pintarEquipos(r) {
+  ESTADOS = Object.assign({}, r, {ahora: new Date().toISOString(), _listo: true});  // la hora del teléfono: lo guardado no «rejuvenece» a las PCs
+  $('hora').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es', {hour: '2-digit', minute: '2-digit'});
+  $('aviso').textContent = r.error || '';
+  if (pestana === 'equipos') pintarInicio();
   if (pestana === 'shorts') pintarShorts();
   if (pestana === 'reddit') pintarReddit();
 }
 
 async function cargar(manual) {
   if (!CFG) return;
-  const b = document.getElementById('ref'); b.disabled = true; b.textContent = 'Actualizando…';
+  const b = $('ref'); b.disabled = true; b.classList.add('gira');
   try {
     const r = await api('estados');
     if (!r.error) guardarCache('estados', r);
@@ -460,19 +648,51 @@ async function cargar(manual) {
     else {
       const c = leerCache('estados');
       if (c) { pintarEquipos(c.datos); mostrarSinRed(c.t); }
-      else document.getElementById('aviso').textContent = 'No se pudo leer: ' + e.message;
+      else $('aviso').textContent = 'No se pudo leer: ' + e.message;
     }
   }
-  b.disabled = false; b.textContent = '↻ Actualizar';
-  if (manual && pestana === 'shorts') { SHORTS = null; pintarShorts(); cargarShorts(); }
-  if (manual && pestana === 'viajando') cargarViajando();
+  b.disabled = false; b.classList.remove('gira');
+  if (manual) {
+    toque(10);
+    if (pestana === 'shorts') cargarShorts();
+    if (pestana === 'viajando') cargarViajando();
+  }
 }
 
 function iniciar() {
-  document.getElementById('config').style.display = 'none';
-  document.getElementById('app').style.display = '';
+  $('config').style.display = 'none';
+  $('app').style.display = '';
+  const c = leerCache('estados');
+  if (c) pintarEquipos(c.datos); else pintarInicio();    // se abre al instante con lo último guardado
   cargar(false); vigilar();
+  setTimeout(() => { cargarShorts(true); cargarViajando(true); }, 600);   // se precargan para el resumen y para que las pestañas abran rápido
 }
+
+// ---------- Gestos: tirar para actualizar y deslizar entre semanas ----------
+(function gestos() {
+  const ptr = $('ptr');
+  let y0 = 0, dy = 0, activo = false, x0 = 0, dx = 0, sobre = false;
+  const reset = () => { ptr.style.transition = 'transform .25s, opacity .25s'; ptr.style.transform = ''; ptr.style.opacity = 0; ptr.classList.remove('lista'); };
+  addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { activo = false; return; }
+    activo = window.scrollY <= 0; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = dx = 0;
+    sobre = !!e.target.closest('#sh-lista, #v-shorts .semana') && pestana === 'shorts';
+    ptr.style.transition = 'none';
+  }, {passive: true});
+  addEventListener('touchmove', (e) => {
+    dy = e.touches[0].clientY - y0; dx = e.touches[0].clientX - x0;
+    if (!activo || dy <= 0 || Math.abs(dx) > dy) { if (ptr.style.opacity !== '0') reset(); return; }
+    const d = Math.min(dy * 0.5, 72);
+    ptr.style.transform = 'translateY(' + (d - 50) + 'px) rotate(' + (d * 4) + 'deg)';
+    ptr.style.opacity = Math.min(1, d / 46);
+    ptr.classList.toggle('lista', d >= 50);
+  }, {passive: true});
+  addEventListener('touchend', () => {
+    if (activo && dy * 0.5 >= 50 && Math.abs(dx) < dy) { toque(16); cargar(true); }
+    else if (sobre && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) moverSemana(dx < 0 ? 1 : -1);
+    reset(); activo = false; sobre = false;
+  }, {passive: true});
+})();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 leerEnlace();
