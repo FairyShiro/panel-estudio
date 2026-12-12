@@ -48,18 +48,49 @@
   .est{font-size:13px}.est.mal{color:var(--mal)}
   .sinred{background:rgba(251,191,36,.12);border:1px solid var(--aviso);color:var(--aviso);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:10px}
   details{margin-top:12px}summary{color:var(--mu);font-size:13px}
+  .pestanas button{padding:9px 4px;font-size:13px}
+  .seccion{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:16px 2px 8px}
+  .rd{background:var(--card);border:1px solid var(--linea);border-left:5px solid var(--k,#888);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .rd.pas{opacity:.78}
+  .rd .cab{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rd .cab b{font-size:14.5px}
+  .pil{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(143,161,199,.15);color:var(--mu);margin-left:auto}
+  .pil.ok{background:rgba(52,211,153,.18);color:var(--ok)}.pil.soon{background:rgba(251,191,36,.18);color:var(--aviso)}.pil.late{background:rgba(248,113,113,.18);color:var(--mal)}
+  .yt{font-size:11px;border-radius:999px;padding:2px 8px;border:1px solid var(--linea);color:var(--mu)}
+  .yt.Subido{border-color:var(--ok);color:var(--ok)}.yt.Programado{border-color:var(--aviso);color:var(--aviso)}
+  .seg{display:flex;gap:4px;margin:8px 0 4px}
+  .seg i{flex:1;height:8px;border-radius:4px;background:#0a1122;border:1px solid var(--linea)}
+  .seg i.ok{background:var(--ok);border-color:var(--ok)}.seg i.now{background:var(--aviso);border-color:var(--aviso)}
+  .segn{display:flex;gap:4px;font-size:9.5px;color:var(--mu);text-align:center}.segn span{flex:1}
+  .sig{font-size:12.5px;margin-top:5px}
+  .rd details{margin-top:6px}.rd summary{font-size:12px}
+  .rd .gu{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+  .chip{padding:5px 11px;font-size:13px;border-radius:999px}
+  .chip.on{border-color:var(--acento);background:rgba(255,122,69,.15)}
+  .dinero{background:var(--card);border:1px solid var(--linea);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .dinero .gr{font-size:24px;font-weight:700;color:var(--ok)}
+  .serie{display:flex;align-items:baseline;gap:8px;font-size:15px;margin:16px 2px 8px}.serie small{color:var(--mu);font-size:12px}
+  .vj{background:var(--card);border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .vj .t{font-size:14px;overflow-wrap:anywhere}.vj .t b{color:var(--acento);margin-right:6px}
+  .vj .fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  select{background:#0a1122;color:var(--tx);border:1px solid var(--linea);border-radius:9px;padding:6px 8px;font-size:14px;font-family:inherit}
+  .m{font-size:11.5px;color:var(--mu);border:1px solid var(--linea);border-radius:999px;padding:2px 8px}
+  .m.paga{color:var(--ok);border-color:var(--ok)}.m.debe{color:var(--aviso);border-color:var(--aviso)}.m.edita{color:var(--acento);border-color:var(--acento)}
 </style>
 </head>
 <body>
 <h1>🎬 Estudio <button id="ref" onclick="cargar(true)">↻ Actualizar</button></h1>
 <div id="config" style="display:none"></div>
 <div id="app">
-  <div class="pestanas"><button id="p-equipos" class="on" onclick="ir('equipos')">💻 Equipos</button><button id="p-shorts" onclick="ir('shorts')">📱 Shorts</button></div>
+  <div class="pestanas"><button id="p-equipos" class="on" onclick="ir('equipos')">💻 Equipos</button><button id="p-reddit" onclick="ir('reddit')">📖 Reddit</button><button id="p-shorts" onclick="ir('shorts')">📱 Shorts</button><button id="p-viajando" onclick="ir('viajando')">✈️ Viajando</button></div>
   <div id="sinred" class="sinred" style="display:none"></div>
   <div id="aviso" class="aviso"></div>
   <div id="hora" class="mu" style="margin:-2px 0 10px"></div>
   <div id="v-equipos"></div>
+  <div id="v-reddit" style="display:none"></div>
   <div id="v-shorts" style="display:none"></div>
+  <div id="v-viajando" style="display:none"></div>
 </div>
 <script>
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -265,14 +296,146 @@ document.addEventListener('click', (ev) => {
   if (b.dataset.reintentar) { delete PEDIDOS[b.dataset.reintentar]; escribir('pedidos', PEDIDOS); pintarShorts(); }
 });
 
+
+// ---------- Reddit (tarjetas por día, como Programación pero compactas) ----------
+const ETAPAS_RD = [['guiones', 'Guiones'], ['miniaturas', 'Minis'], ['titulos', 'Títulos'], ['audios', 'Audios'], ['videos', 'Videos']];
+const SIGUIENTE_RD = {guiones: 'Faltan los guiones', miniaturas: 'Siguiente: miniaturas', titulos: 'Siguiente: títulos', audios: 'Siguiente: generar audios', videos: 'Siguiente: generar video'};
+const COLOR_RD = {ok: '#34d399', soon: '#fbbf24', late: '#f87171', idle: '#5b6b8c'};
+
+// Mismas reglas que programacion.estado_dia del estudio.
+function estadoDiaRd(res) {
+  let hechosT = 0, totalT = 0, siguiente = '', segs = [];
+  ETAPAS_RD.forEach(([k]) => {
+    const [h, tot] = res[k] || [0, 0];
+    hechosT += h; totalT += tot;
+    if (tot && h >= tot) segs.push('ok');
+    else { segs.push(h ? 'now' : ''); if (!siguiente) siguiente = SIGUIENTE_RD[k]; }
+  });
+  let clave = 'late', etiqueta = 'Falta mucho';
+  if (totalT && hechosT >= totalT) { clave = 'ok'; etiqueta = 'Listo'; siguiente = 'Todo completo'; }
+  else if (hechosT === 0) { clave = 'idle'; etiqueta = 'Sin empezar'; }
+  else if (hechosT * 2 >= totalT) { clave = 'soon'; etiqueta = 'En curso'; }
+  return {clave, etiqueta, siguiente, segs};
+}
+
+// El resumen lo publica cada PC; se usa el del agente visto más recientemente.
+function redditDe(estados) {
+  const con = (estados.equipos || []).filter((e) => e.reddit && e.reddit.dias);
+  con.sort((a, b) => String(b.visto).localeCompare(String(a.visto)));
+  return con[0] || null;
+}
+
+function guionRd(rotulo, g) {
+  return g ? '<div class="gu"><span class="mu">' + rotulo + ' · ' + esc(g.d) + '</span><br>' + esc(g.t) + '</div>' : '';
+}
+
+function tarjetaRd(d, hoy) {
+  const e = estadoDiaRd(d.resumen), pasado = d.fecha < hoy;
+  const segs = e.segs.map((s) => '<i class="' + s + '"></i>').join('');
+  const nombres = ETAPAS_RD.map(([k, n]) => '<span>' + n + ' ' + (d.resumen[k] || [0, 0]).join('/') + '</span>').join('');
+  const yt = d.yt ? '<span class="yt ' + d.yt + '">' + (d.yt === 'Subido' ? '▶ Subido' : '⏰ Programado') + '</span>' : '';
+  return '<div class="rd' + (pasado ? ' pas' : '') + '" style="--k:' + COLOR_RD[e.clave] + '">' +
+    '<div class="cab"><b>' + esc(d.nombre) + '</b>' + (d.fecha === hoy ? '<span class="m edita">hoy</span>' : '') + yt +
+    '<span class="pil ' + e.clave + '">' + e.etiqueta + '</span></div>' +
+    '<div class="seg">' + segs + '</div><div class="segn">' + nombres + '</div>' +
+    '<div class="sig">' + esc(e.siguiente) + (d.voz ? ' · <span class="mu">voz ' + esc(d.voz) + '</span>' : '') + '</div>' +
+    ((d.largo || d.corto) ? '<details><summary>Ver guiones</summary>' + guionRd('Largo', d.largo) + guionRd('Corto', d.corto) + '</details>' : '') + '</div>';
+}
+
+function pintarReddit() {
+  const el = document.getElementById('v-reddit'), hoy = iso(new Date());
+  const e = redditDe(ESTADOS);
+  if (!e) { el.innerHTML = '<div class="tarj mu">Todavía no hay datos de Reddit. Aparecen cuando una PC tiene el agente con la versión nueva.</div>'; return; }
+  const dias = e.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const prox = dias.filter((d) => d.fecha >= hoy), pas = dias.filter((d) => d.fecha < hoy).reverse();
+  el.innerHTML = '<div class="seccion">Hoy y próximos</div>' + (prox.length ? prox.map((d) => tarjetaRd(d, hoy)).join('') : '<div class="tarj mu">No hay días programados.</div>') +
+    (pas.length ? '<div class="seccion">Anteriores</div>' + pas.map((d) => tarjetaRd(d, hoy)).join('') : '') +
+    '<div class="mu" style="font-size:11px;margin-top:8px">Datos de ' + esc(e.equipo) + ' · ' + hace(e.visto, ESTADOS.ahora) + '</div>';
+}
+
+// ---------- Seguir Viajando ----------
+const EST_VJ = {pendiente: 'Pendiente', edicion: 'En edición', enviado: 'Enviado', correcciones: 'Correcciones', aprobado: 'Aprobado'};
+const ENTREGADOS_VJ = ['enviado', 'correcciones', 'aprobado'];
+let VIAJANDO = null, filtroVj = 'activos', ocupadoVj = false;
+const dinero = (n) => '$' + Number(n).toLocaleString('es-MX', {maximumFractionDigits: 2});
+const MATERIAL_VJ = {carpeta: '📁 material', comprimido: '🗜 comprimido', incompleto: '⚠️ incompleto'};
+
+function tarjetaVj(v) {
+  const debe = !v.cobrado && ENTREGADOS_VJ.indexOf(v.estado) >= 0;
+  const marcas = (v.cobrado ? '<span class="m paga">✓ Pagado</span>' : debe ? '<span class="m debe">Por cobrar</span>' : '') +
+    (v.trabajando_en ? '<span class="m edita">✏️ ' + esc(v.trabajando_en) + '</span>' : '') +
+    (v.equipos || []).map((q) => '<span class="m">' + esc(q.equipo) + ': ' + [MATERIAL_VJ[q.m] || '', q.p ? '🎬 proyecto' : '', q.e ? '📤 exportado' : ''].filter(Boolean).join(' · ') + '</span>').join('');
+  const opciones = Object.keys(EST_VJ).map((k) => '<option value="' + k + '"' + (k === v.estado ? ' selected' : '') + '>' + EST_VJ[k] + '</option>').join('');
+  return '<div class="vj"><div class="t"><b>' + esc(v.codigo) + '</b>' + esc(v.titulo) + '</div><div class="fl">' +
+    '<select data-vj="' + esc(v.id) + '" data-antes="' + v.estado + '" aria-label="Estado">' + opciones + '</select>' + marcas + '</div></div>';
+}
+
+function pintarViajando() {
+  const el = document.getElementById('v-viajando');
+  if (!VIAJANDO) { el.innerHTML = '<div class="mu">Cargando…</div>'; return; }
+  if (VIAJANDO.error) { el.innerHTML = '<div class="aviso">' + esc(VIAJANDO.error) + '</div>'; return; }
+  const V = VIAJANDO, tarifa = V.tarifa;
+  const sirve = {activos: (v) => !v.cobrado, cobrar: (v) => !v.cobrado && ENTREGADOS_VJ.indexOf(v.estado) >= 0, todos: () => true}[filtroVj];
+  const chip = (k, n) => '<button class="chip' + (filtroVj === k ? ' on' : '') + '" data-filtro-vj="' + k + '">' + n + '</button>';
+  let html = '<div class="dinero"><div class="gr">' + dinero(V.debe * tarifa) + '</div><div class="mu">te deben · ' + V.debe + (V.debe === 1 ? ' video' : ' videos') + '</div>' +
+    (V.edicion ? '<div class="mu" style="margin-top:6px">' + dinero((V.debe + V.edicion) * tarifa) + ' al entregar ' + V.edicion + ' en edición</div>' : '') +
+    '<div class="mu" style="margin-top:6px">' + V.pendientes + ' por empezar</div></div>' +
+    '<div class="chips">' + chip('activos', 'Sin cobrar') + chip('cobrar', 'Me deben') + chip('todos', 'Todos') + '</div>';
+  V.series.forEach((s) => {
+    const lista = s.videos.filter(sirve);
+    if (lista.length) html += '<div class="serie"><b>' + esc(s.serie) + '</b><small>' + lista.length + (lista.length === 1 ? ' video' : ' videos') + '</small></div>' + lista.map(tarjetaVj).join('');
+  });
+  if (!V.series.some((s) => s.videos.some(sirve))) html += '<div class="tarj mu">No hay videos con este filtro.</div>';
+  el.innerHTML = html;
+}
+
+async function cargarViajando() {
+  try {
+    const r = await api('viajando');
+    if (!r.error) guardarCache('viajando', r);
+    VIAJANDO = r; pintarViajando();
+  } catch (e) {
+    if (e instanceof ErrorCodigo) return pantallaConfig('El código ya no vale. Abre el enlace de configuración nuevo.');
+    const c = leerCache('viajando');
+    if (c) { mostrarSinRed(c.t); VIAJANDO = c.datos; pintarViajando(); }
+    else document.getElementById('aviso').textContent = 'Sin conexión y sin datos guardados de Seguir Viajando.';
+  }
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-filtro-vj]');
+  if (b) { filtroVj = b.dataset.filtroVj; pintarViajando(); }
+});
+
+// Cambiar el estado desde el teléfono: pide confirmar y guarda con la API (mismas reglas que el estudio).
+document.addEventListener('change', async (ev) => {
+  const s = ev.target.closest('select[data-vj]');
+  if (!s) return;
+  const antes = s.dataset.antes, nuevo = s.value;
+  if (ocupadoVj) { s.value = antes; return; }
+  if (!confirm('¿Cambiar a «' + EST_VJ[nuevo] + '»?' + (ENTREGADOS_VJ.indexOf(nuevo) >= 0 && ENTREGADOS_VJ.indexOf(antes) < 0 ? '\nQuedará como entregado (por cobrar).' : ''))) { s.value = antes; return; }
+  ocupadoVj = true; s.disabled = true;
+  try {
+    const r = await api('viajando_estado', {id: s.dataset.vj, estado: nuevo});
+    if (r && r.error && r.error !== 'codigo') throw new Error(r.error);
+    await cargarViajando();
+  } catch (e) {
+    alert('No se pudo cambiar: ' + (e.message || e));
+    s.value = antes; s.disabled = false;
+  }
+  ocupadoVj = false;
+});
+
 // ---------- General ----------
 function ir(p) {
   pestana = p;
-  ['equipos', 'shorts'].forEach((x) => {
+  ['equipos', 'reddit', 'shorts', 'viajando'].forEach((x) => {
     document.getElementById('v-' + x).style.display = x === p ? '' : 'none';
     document.getElementById('p-' + x).classList.toggle('on', x === p);
   });
   if (p === 'shorts') { pintarShorts(); if (!SHORTS) cargarShorts(); }
+  if (p === 'reddit') pintarReddit();
+  if (p === 'viajando') { pintarViajando(); cargarViajando(); }
 }
 
 function pintarEquipos(r, desdeCache) {
@@ -281,6 +444,7 @@ function pintarEquipos(r, desdeCache) {
   document.getElementById('aviso').textContent = r.error || '';
   document.getElementById('v-equipos').innerHTML = r.equipos.map(tarjeta).join('');
   if (pestana === 'shorts') pintarShorts();
+  if (pestana === 'reddit') pintarReddit();
 }
 
 async function cargar(manual) {
@@ -301,6 +465,7 @@ async function cargar(manual) {
   }
   b.disabled = false; b.textContent = '↻ Actualizar';
   if (manual && pestana === 'shorts') { SHORTS = null; pintarShorts(); cargarShorts(); }
+  if (manual && pestana === 'viajando') cargarViajando();
 }
 
 function iniciar() {
