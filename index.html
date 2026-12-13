@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0b0c0e">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -158,10 +158,116 @@
   #toast.on{transform:translate(-50%,0);opacity:1}#toast.mal{border-color:var(--mal);color:#ffd0d0}
 
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* ===== Diseño del 13-12-2026: el mismo del estudio (grises oscuros y azul). Manda sobre lo de arriba ===== */
+:root{--fondo:#121316;--card:#1b1d21;--card2:#1b1d21;--linea:#32363d;--tx:#eceef1;--mu:#a3a9b4;--ok:#4fdb9d;--mal:#ff8f86;--aviso:#ffbd7a;--acento:#8fb0ff;--fuerte:#3e6df0;--tecla:#272a30;--hondo:#131417;--surco:#3f444e;--r:10px;--rot:Bahnschrift,"DIN Alternate","Roboto Condensed",sans-serif-condensed,system-ui;color-scheme:dark}
+body{background:var(--fondo);font-size:15.5px;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+.cab-app{margin:0 -14px 14px;padding-left:16px;padding-right:14px;background:#0b0c0e;backdrop-filter:none;border-bottom:1px solid #22252a}
+.cab-app h1{display:flex;align-items:center;gap:10px;font:600 20px var(--rot);letter-spacing:0}
+.logo{width:28px;height:28px;border-radius:6px;background:var(--fuerte);display:grid;place-items:center;flex:none}
+.logo::after{content:"";margin-left:2px;border:5px solid transparent;border-left:8px solid #fff;border-right:0}
+.mu,.cab-app .mu{font-size:13px}
+button,a.btn{min-height:42px;border:0;border-radius:6px;background:var(--tecla);font-weight:600}
+a.btn{display:inline-flex;align-items:center;justify-content:center}
+#ref{width:42px;height:42px;border-radius:6px}
+button.fuerte,.acc .btn.fuerte,.acc button.fuerte,.chip.on{background:var(--fuerte);color:#fff}
+input,select{background:var(--hondo);border:1px solid var(--linea);border-radius:6px;min-height:42px;font-size:16px}
+:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+.tarj,.tile,.dinero,.vj{background:var(--card);border:1px solid var(--linea);border-radius:var(--r);box-shadow:none}
+.seccion,.serie{font:600 18px var(--rot);text-transform:none;letter-spacing:0;color:var(--tx);margin:24px 0 10px}
+
+/* pestañas */
+.tabs{background:#0b0c0e;backdrop-filter:none;-webkit-backdrop-filter:none;border-top:1px solid #22252a}
+.tabs .ind::after{background:var(--fuerte);box-shadow:none}
+.tabs button{font-size:12.5px;font-weight:600;gap:3px;padding:8px 2px 4px;background:none;border-radius:6px}
+.tabs button .ic,.tabs button.on .ic{font-size:0;height:24px;filter:none;transform:none}
+.tabs .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on .ic{color:var(--acento)}
+
+/* inicio */
+.resumen{gap:10px;margin-bottom:0}
+.tile{padding:13px 14px;min-height:104px;font-weight:400}.tile::before{display:none}
+.tile .et{font-size:13.5px;text-transform:none;letter-spacing:0}
+.tile .gr{font:600 28px/1.15 var(--rot);margin:5px 0 3px}.tile .pq{font-size:13px}
+.fila b{font:600 17px var(--rot)}.disco .fila b{font-size:15px}
+.punto.si{animation:none}
+.barra{height:7px;background:var(--surco)}.barra i,.entra .barra i{background:var(--acento)}.barra i.poco{background:var(--aviso)}.barra i.critico{background:var(--mal)}
+
+/* parrilla de la semana y calendario del mes */
+.semana{gap:6px;margin-bottom:10px}.semana b{font:600 17px var(--rot)}.semana button{min-width:44px;height:42px;font-size:15px}
+.atajos{gap:6px;margin-bottom:12px}.atajos button,.atajos label{min-height:42px;font-size:14px;font-weight:600;display:grid;place-items:center;border:0;border-radius:6px;background:var(--tecla);padding:0 4px}
+.par{background:var(--card);border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.par .dd{font:600 13px/1.15 var(--rot);text-align:center;color:var(--mu);padding:7px 0 6px;border-left:1px solid var(--linea)}
+.par .dd:nth-child(7n+1),.par .ce:nth-child(7n+1){border-left:0}
+.par .dd span{display:block;font-size:17px;color:var(--tx)}
+.par .dd.hoy{background:var(--fuerte);color:#fff}.par .dd.hoy span{color:#fff}
+.par .ce{border-left:1px solid var(--linea);border-top:1px solid var(--linea);padding:3px;min-height:50px;display:flex;flex-direction:column;gap:3px}
+.par .ce.hoy{background:color-mix(in srgb,var(--fuerte) 14%,var(--card))}
+.cas{flex:1;min-height:43px;width:100%;padding:0;border-radius:5px;font:600 16px var(--rot);color:var(--tx);border:2px solid color-mix(in srgb,var(--c) 75%,#1b1d21);background:color-mix(in srgb,var(--c) var(--f,12%),#1b1d21)}
+.cas.lleno{color:#101114}
+.cas.pasado{color:#c9cdd5;background:color-mix(in srgb,var(--c) 22%,#1b1d21);border-color:color-mix(in srgb,var(--c) 30%,#1b1d21)}
+.cas.mira{border-color:#121316;box-shadow:0 0 0 2px var(--acento)}
+.canales{display:flex;flex-wrap:wrap;gap:5px 14px;margin:10px 2px 0;font-size:13px;color:var(--mu)}
+.canales i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+
+/* ficha de lo elegido, rellena con su color */
+.lec{background:color-mix(in srgb,var(--c) 88%,#fff);color:#101114;border-radius:var(--r);padding:15px 16px 16px;margin-top:8px}
+.lec .mu,.lec .est{color:#101114}.lec>b{font:600 15.5px var(--rot)}
+.lec h2{font:600 24px/1.14 var(--rot);margin:8px 0 14px;overflow-wrap:anywhere;text-wrap:balance}
+.lec h2.co{font-size:18px;line-height:1.22;margin:4px 0 14px}
+.lec ul{list-style:none;margin:0 0 14px;padding:0}.lec li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid rgba(16,17,20,.25);padding:6px 0;font-size:14.5px}
+.lec li.si span:last-child{font-weight:700}
+.lec .dos{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.lec .acc .btn,.lec .acc button,.lec .acc .btn.fuerte,.lec .acc button.fuerte{background:#101114;color:#fff;flex:1.5;min-height:46px;font-size:15px}
+.lec .acc .btn.sec{background:none;color:#101114;box-shadow:inset 0 0 0 2px #101114;flex:1}
+.lec .acc .mu{flex:1 0 100%;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lec details{margin:0}.lec summary{color:#101114;font-size:14px;font-weight:600;padding:6px 0}
+.eldia{font:600 18px var(--rot);margin:18px 0 0}
+.otro{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--linea);border-radius:var(--r);padding:10px 12px;margin-top:8px;min-height:58px;font-weight:400}
+.otro i{width:12px;height:34px;border-radius:3px;background:var(--c);flex:none}
+.otro span{flex:1;min-width:0}.otro span b{display:block;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.otro small{font-size:12.5px;color:var(--mu)}
+.otro em{font:600 16px var(--rot);font-style:normal;color:var(--mu)}
+
+/* reddit */
+.cas.dia-r{--f:14%;min-height:48px;display:flex;flex-direction:column;justify-content:space-between;padding:5px 4px 5px;align-items:stretch;text-align:center}
+.cas.dia-r u{display:flex;gap:2px;text-decoration:none}.cas.dia-r u i{flex:1;height:4px;border-radius:2px;background:var(--surco)}.cas.dia-r u i.ok{background:#35c988}.cas.dia-r u i.now{background:#e08a1e}
+.num{font:600 15px var(--rot);color:#757b86;text-align:center;margin:auto}.fuera{background:#16171a}
+.fuera .num{color:#4d525b}.ce.hoy .num{color:var(--acento)}
+
+/* viajando */
+.dinero{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;padding:14px 16px;background:color-mix(in srgb,var(--ok) 11%,#1b1d21);border-color:color-mix(in srgb,var(--ok) 35%,#1b1d21)}
+.dinero .gr{font:600 36px/1.1 var(--rot);grid-row:span 2}.dinero .mu{margin:0!important;text-align:right}
+.chips{gap:6px;margin-bottom:0}.chip{border-radius:6px;min-height:42px;font-size:14px;padding:0 14px;flex:1}
+.serie b{font-weight:600}.serie small{font:13px system-ui}
+.vj{display:grid;padding:12px 14px;margin-bottom:8px}.vj .t{font-size:15.5px;line-height:1.3}.vj .t b{color:var(--mu);font-weight:600;font-size:13.5px}
+.vj .fl{margin-top:9px}.m{font-size:12.5px;border:0;background:var(--tecla);border-radius:5px;padding:4px 8px}.m.paga,.m.debe,.m.edita{background:var(--tecla)}
+select[data-antes]{font-weight:600;padding:0 8px}
+
+.esq{background:linear-gradient(100deg,var(--card) 30%,#272a30 50%,var(--card) 70%);background-size:300% 100%;border-radius:var(--r)}
+#hoja{background:#1f2227;border-radius:14px 14px 0 0}#hoja b{font:600 19px var(--rot)}#velo{background:rgba(5,6,8,.7)}
+#toast{background:#272a30;border-radius:8px}#ptr{background:var(--tecla)}
+.dinero .gr{grid-row:1/span 3}.dinero .mu{grid-column:2}
+.eldia::first-letter{text-transform:uppercase}
+.vj{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:10px 10px 10px 14px}.vj .t{flex:1 1 calc(100% - 152px);min-width:0}.vj .fl{display:contents}
+.vj select{order:1;width:142px;flex:none;font-size:15px;min-height:42px}.vj .m{order:2}
+@media (max-width:350px){.canales{gap:4px 10px}.lec .dos{grid-template-columns:1fr}}
+#app>div{overflow-x:clip;margin:0 -14px;padding:0 14px}#app>.sinred{margin:0 0 10px;padding:8px 12px}.par .ce{min-height:58px}.cas{min-height:51px}.cas.dia-r{min-height:54px;padding:8px 4px 7px}.cas.dia-r.lleno{--f:92%}
+.cas.dia-r.lleno u i.ok{background:#0d5c3b}
+.canales .ley i{background:color-mix(in srgb,#34d399 14%,#1b1d21);box-shadow:inset 0 0 0 2px #2a8f6b}.canales .ley.lleno i{background:#34d399;box-shadow:none}.canales .ley.medio i{background:color-mix(in srgb,#fbbf24 14%,#1b1d21);box-shadow:inset 0 0 0 2px #b98d20}
+#velof{position:fixed;inset:0;z-index:34;background:rgba(5,6,8,.72);opacity:0;pointer-events:none;transition:opacity .22s}
+#velof.abierto{opacity:1;pointer-events:auto}
+#ficha{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;max-height:calc(100dvh - 90px);display:flex;flex-direction:column;background:#1f2227;border:1px solid #3a3f48;border-radius:14px;overflow:hidden;transform:translateY(calc(100% + 30px));visibility:hidden;transition:transform .28s var(--suave),visibility 0s .28s}
+#ficha.abierta{transform:none;visibility:visible;transition:transform .28s var(--suave)}
+#ficha header{position:relative;display:flex;align-items:center;gap:10px;padding:14px 8px 6px 16px}
+#ficha header b{flex:1;font:600 17px var(--rot)}#ficha header button{width:42px;padding:0;background:none;color:var(--mu);font-size:16px}
+#ficha .asa{position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:#4b515c}
+#ficha .cuerpo{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px}
+#ficha .lec{margin:0}#ficha .otro{background:#272a30;border-color:transparent}
+#ficha .lec h2.co{margin-bottom:14px}#ficha .lec .mu:last-child{margin-top:-4px}
 </style>
 </head>
 <body>
-<header class="cab-app"><h1>🎬 Estudio</h1><span id="hora" class="mu"></span><button id="ref" onclick="cargar(true)" aria-label="Actualizar">↻</button></header>
+<header class="cab-app"><h1><i class="logo"></i>Estudio</h1><span id="hora" class="mu"></span><button id="ref" onclick="cargar(true)" aria-label="Actualizar">↻</button></header>
 <div id="ptr">↓</div>
 <div id="config" style="display:none"></div>
 <div id="app">
@@ -171,15 +277,15 @@
   <div id="v-reddit" style="display:none"></div>
   <div id="v-shorts" style="display:none">
     <div class="semana"><button onclick="moverSemana(-1)" aria-label="Semana anterior">‹</button><b id="sh-sem"></b><button onclick="moverSemana(1)" aria-label="Semana siguiente">›</button><button onclick="moverSemana(0)">Hoy</button></div>
-    <div class="atajos"><button onclick="irAlFinal()">⏭ Última programada</button><label>📅 Elegir fecha<input type="date" id="sh-fecha" onchange="irAFecha(this.value)"></label></div>
+    <div class="atajos"><button onclick="irAlFinal()">Última programada</button><label>Elegir fecha<input type="date" id="sh-fecha" onchange="irAFecha(this.value)"></label></div>
     <div id="sh-lista"></div>
   </div>
   <div id="v-viajando" style="display:none"></div>
   <nav class="tabs" id="tabs"><i class="ind"></i>
-    <button id="p-equipos" class="on" onclick="ir('equipos')"><span class="ic">🏠</span>Inicio</button>
-    <button id="p-reddit" onclick="ir('reddit')"><span class="ic">📖</span>Reddit</button>
-    <button id="p-shorts" onclick="ir('shorts')"><span class="ic">📱</span>Shorts</button>
-    <button id="p-viajando" onclick="ir('viajando')"><span class="ic">✈️</span>Viajando</button>
+    <button id="p-equipos" class="on" onclick="ir('equipos')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span>Inicio</button>
+    <button id="p-reddit" onclick="ir('reddit')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 10h6M9 14h6M9 18h3"/></svg></span>Reddit</button>
+    <button id="p-shorts" onclick="ir('shorts')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M10.5 9v6l4.5-3z"/></svg></span>Shorts</button>
+    <button id="p-viajando" onclick="ir('viajando')"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg></span>Viajando</button>
   </nav>
 </div>
 <div id="velo"></div><div id="hoja"></div><div id="toast"></div>
@@ -189,7 +295,7 @@ const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({'&':'&
 const MIN_ACTIVO = 6;  // minutos sin «visto» para considerar apagada la PC
 const CANALES = {viajes: ['Mundo en 1 Minuto', '#c9a227'], misterios: ['Misterios y Enigmas', '#d0607c'],
                  tecnologia: ['Bit a Bit', '#00c2d8'], 'otra-cara': ['La Otra Cara', '#a78bda']};
-const REDES = [['tiktok', 'T'], ['youtube', 'Y'], ['instagram', 'I'], ['facebook', 'F']];
+const REDES = [['tiktok', 'TT'], ['youtube', 'YT'], ['instagram', 'IG'], ['facebook', 'FB']];
 const ET = {recibido: 'Lo recibió', en_curso: 'Subiendo a Drive…'};
 const ORDEN_PESTANAS = ['equipos', 'reddit', 'shorts', 'viajando'];
 
@@ -322,35 +428,38 @@ function tarjeta(e) {
       Math.round(d.libre_gb) + ' GB libres de ' + Math.round(d.total_gb) + ' · ' + pct + ' % usado</span></div>' +
       '<div class="barra"><i class="' + clase + '" style="width:' + pct + '%"></i></div></div>';
   }).join('');
-  const t = e.trabajo ? '<div class="mu" style="color:var(--acento)">⚙ Trabajando: ' + esc(e.trabajo.accion) + '</div>' : '';
+  const t = e.trabajo ? '<div class="mu" style="color:var(--acento)">Trabajando: ' + esc(e.trabajo.accion) + '</div>' : '';
   return '<div class="tarj"><div class="fila"><span class="punto' + (activo ? ' si' : '') + '"></span><b>' + esc(e.equipo) +
     '</b><span class="mu" style="margin-left:auto">' + (activo ? 'en línea' : 'apagada o sin conexión') + '</span></div>' +
     '<div class="mu">Visto ' + hace(e.visto, ESTADOS.ahora) + ' · estudio v' + esc(e.version_estudio) +
     (e.estudio_abierto ? ' · abierto' : '') + '</div>' + t + discos + '</div>';
 }
 
+/* ---------- Inicio: lo que de verdad importa es si ya está programado ---------- */
+const HORA_YT = 14, HORA_AVISO = 12;   // Reddit sale a las 2; desde mediodía, si sigue pendiente, el cuadro se pone rojo
+function cuadroReddit(hoy) {
+  const rd = redditDe(ESTADOS), cuadro = (k, et, gr, pq) => '<button class="tile" style="--k:' + k + '" onclick="ir(\'reddit\')"><div class="et">' + et + '</div><div class="gr">' + gr + '</div><div class="pq">' + pq + '</div></button>';
+  if (!rd) return cuadro('var(--tx)', 'Reddit', '—', 'sin datos aún');
+  const dias = rd.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)), d = dias.find((x) => x.fecha >= hoy);
+  if (!d) return cuadro('var(--aviso)', 'Reddit de hoy', 'Sin video', 'no hay ningún día preparado');
+  const s = estadoDiaRd(d.resumen), et = d.fecha === hoy ? 'Reddit de hoy' : 'Reddit, ' + corta(deIso(d.fecha));
+  if (d.yt) return cuadro('var(--ok)', et, d.yt, d.yt === 'Programado' && d.fecha === hoy ? 'sale a las ' + (HORA_YT - 12) + ' p. m.' : 'en YouTube');
+  const urge = d.fecha === hoy && new Date().getHours() >= HORA_AVISO;
+  return cuadro(urge ? 'var(--mal)' : 'var(--aviso)', et, 'Pendiente', s.clave === 'ok' ? 'video listo, falta programarlo' : esc(s.siguiente));
+}
+function cuadroShorts(hoy) {
+  const sh = SHORTS || (leerCache('shorts-todo') || {}).datos;
+  if (!sh || !sh.videos) return '<button class="tile" onclick="ir(\'shorts\')"><div class="et">Shorts de hoy</div><div class="gr">—</div><div class="pq">cargando…</div></button>';
+  const vs = sh.videos.filter((v) => v.fecha === hoy), faltan = vs.filter((v) => REDES.some(([r]) => ((v.redes && v.redes[r]) || 'pendiente') === 'pendiente'));
+  const nombres = faltan.map((v) => canalDe(v)[0]);
+  return '<button class="tile" style="--k:' + (!vs.length ? 'var(--tx)' : faltan.length ? 'var(--aviso)' : 'var(--ok)') + '" onclick="ir(\'shorts\')"><div class="et">Shorts de hoy</div><div class="gr">' +
+    (vs.length ? (vs.length - faltan.length) + ' de ' + vs.length : 'Ninguno') + '</div><div class="pq">' + (!vs.length ? 'no toca publicar' : !faltan.length ? 'programados en las 4 redes' : 'programados; falta ' + esc(nombres.length > 2 ? nombres.length + ' videos' : nombres.join(' y '))) + '</div></button>';
+}
 function resumen() {
   const hoy = iso(new Date()), eqs = ESTADOS.equipos || [];
   const activos = eqs.filter(enLinea).length;
   const tEq = '<button class="tile" style="--k:' + (activos === eqs.length && eqs.length ? 'var(--ok)' : activos ? 'var(--aviso)' : 'var(--mal)') + '" onclick="ir(\'equipos\');window.scrollTo({top:document.body.scrollHeight,behavior:\'smooth\'})">' +
     '<div class="et">Equipos</div><div class="gr">' + activos + '/' + eqs.length + '</div><div class="pq">en línea ahora</div></button>';
-
-  let tRd = '<button class="tile" onclick="ir(\'reddit\')"><div class="et">Reddit</div><div class="gr">—</div><div class="pq">sin datos aún</div></button>';
-  const rd = redditDe(ESTADOS);
-  if (rd) {
-    const dias = rd.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
-    const d = dias.find((x) => x.fecha === hoy) || dias.find((x) => x.fecha > hoy);
-    if (d) { const e = estadoDiaRd(d.resumen);
-      tRd = '<button class="tile" style="--k:' + COLOR_RD[e.clave] + '" onclick="ir(\'reddit\')"><div class="et">Reddit · ' + (d.fecha === hoy ? 'hoy' : corta(deIso(d.fecha))) + '</div><div class="gr">' + e.etiqueta + '</div><div class="pq">' + esc(e.siguiente) + '</div></button>'; }
-  }
-
-  const sh = SHORTS || (leerCache('shorts-todo') || {}).datos;
-  let tSh = '<button class="tile" onclick="ir(\'shorts\')"><div class="et">Shorts</div><div class="gr">—</div><div class="pq">cargando…</div></button>';
-  if (sh && sh.videos) {
-    const lun = iso(lunes(new Date())), dom = iso(sumar(lunes(new Date()), 6));
-    const nHoy = sh.videos.filter((v) => v.fecha === hoy).length, nSem = sh.videos.filter((v) => v.fecha >= lun && v.fecha <= dom).length;
-    tSh = '<button class="tile" style="--k:#a78bda" onclick="ir(\'shorts\')"><div class="et">Shorts hoy</div><div class="gr" data-cuenta="' + nHoy + '">' + nHoy + '</div><div class="pq">' + nSem + ' esta semana</div></button>';
-  }
 
   const vj = VIAJANDO || (leerCache('viajando') || {}).datos;
   let tVj = '<button class="tile" onclick="ir(\'viajando\')"><div class="et">Te deben</div><div class="gr">—</div><div class="pq">cargando…</div></button>';
@@ -358,13 +467,52 @@ function resumen() {
     tVj = '<button class="tile" style="--k:var(--ok)" onclick="ir(\'viajando\')"><div class="et">Te deben</div><div class="gr" data-fmt="dinero" data-cuenta="' + (vj.debe * vj.tarifa) + '">' + dinero(vj.debe * vj.tarifa) +
       '</div><div class="pq">' + vj.debe + (vj.debe === 1 ? ' video' : ' videos') + ' · ' + vj.pendientes + ' por empezar</div></button>';
   }
-  return '<div class="resumen">' + tRd + tSh + tVj + tEq + '</div>';
+  return '<div class="resumen">' + cuadroReddit(hoy) + cuadroShorts(hoy) + tVj + tEq + '</div>';
 }
 
 function pintarInicio() {
   if (!ESTADOS.equipos.length && !ESTADOS._listo) { poner('v-equipos', esqueleto(4), 'esq'); return; }
   poner('v-equipos', resumen() + '<div class="seccion">Equipos</div>' + ESTADOS.equipos.map(tarjeta).join(''), 'eq');
 }
+
+// ---------- Ventana flotante de las fichas ----------
+let elegidoSh = '', elegidoRd = '', mesRd = 0;
+const NOMBRE_RED = {tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook'};
+const redesDe = (v, hoy) => REDES.map(([r]) => [NOMBRE_RED[r], v.fecha < hoy ? 'publicado' : (v.redes && v.redes[r]) || 'pendiente']);
+// Las PCs mandan los títulos de Reddit cortados a 90 letras: se quita la palabra a medias y se avisa con «…»
+const titRd = (t) => t.length < 90 ? t : t.replace(/[\s,.;]*\S*$/, '') + '…';
+const ytDe = (d) => (d.yt || 'Pendiente').toLowerCase();
+const largaDe = (f, hoy) => { const t = deIso(f).toLocaleDateString('es', {weekday: 'long', day: 'numeric', month: 'long'}); return t[0].toUpperCase() + t.slice(1) + (f === hoy ? ', hoy' : ''); };
+const canalDe = (v) => CANALES[v.canal] || [v.canal, '#888888'];
+const renglonesSh = (xs) => '<ul class="dos">' + xs.map(([a, b]) => '<li class="' + (b === 'pendiente' ? '' : 'si') + '"><span>' + a + '</span><span>' + b + '</span></li>').join('') + '</ul>';
+
+/* Ventana flotante: se cierra tocando fuera, con la ✕, deslizando hacia abajo o con el botón Atrás del teléfono */
+document.body.insertAdjacentHTML('beforeend', '<div id="velof"></div><section id="ficha" role="dialog" aria-modal="true" aria-label="Ficha"></section>');
+const abiertaF = () => $('ficha').classList.contains('abierta');
+function pintarFicha(titulo, html) {
+  const f = $('ficha'), todo = '<header><i class="asa"></i><b>' + titulo + '</b><button data-cerrar-f aria-label="Cerrar">✕</button></header><div class="cuerpo">' + html + '</div>';
+  if (f._h !== todo) { f._h = todo; f.innerHTML = todo; }
+  if (abiertaF()) return;
+  f.style.transform = ''; f.classList.add('abierta'); $('velof').classList.add('abierto');
+  history.pushState({ficha: 1}, '');
+}
+function cerrarFicha(desdeAtras) {
+  if (!abiertaF()) return;
+  $('ficha').classList.remove('abierta'); $('ficha').style.transform = ''; $('velof').classList.remove('abierto');
+  elegidoSh = elegidoRd = '';
+  document.querySelectorAll('.cas.mira').forEach((x) => x.classList.remove('mira'));
+  $('sh-lista')._h = $('v-reddit')._h = null;
+  if (!desdeAtras) history.back();
+}
+$('velof').onclick = () => cerrarFicha();
+addEventListener('popstate', () => cerrarFicha(true));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarFicha(); });
+(function deslizar() {
+  const f = $('ficha'); let y0 = null, dy = 0;
+  f.addEventListener('touchstart', (e) => { y0 = f.querySelector('.cuerpo').scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, {passive: true});
+  f.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = e.touches[0].clientY - y0; f.style.transition = 'none'; f.style.transform = dy > 0 ? 'translateY(' + dy + 'px)' : ''; }, {passive: true});
+  f.addEventListener('touchend', () => { f.style.transition = ''; if (dy > 90) cerrarFicha(); else f.style.transform = ''; y0 = null; }, {passive: true});
+})();
 
 // ---------- Shorts ----------
 function localDe(v) {
@@ -378,7 +526,7 @@ function localDe(v) {
 const idDrive = (s) => /^[\w-]+$/.test(s || '') ? s : '';
 
 function botonesDrive(id, nombre) {
-  return '<a class="btn fuerte" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=' + id + '">⬇ Descargar</a>' +
+  return '<a class="btn fuerte" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=' + id + '">Descargar</a>' +
          '<a class="btn sec" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + id + '/view">Abrir</a>' +
          (nombre ? '<span class="mu">' + esc(nombre) + '</span>' : '');
 }
@@ -394,7 +542,7 @@ function acciones(v) {
     return '<span class="est">⏳ ' + esc(p.equipo) + ': ' + (ET[r.estado] || esc(r.estado)) + '</span>';
   }
   const l = localDe(v);
-  if (l) return '<button class="fuerte" data-enviar="' + esc(v.id) + '">☁ Mandar a Drive</button><span class="mu">en ' + esc(l.equipo) + ' · ' + l.mb + ' MB</span>';
+  if (l) return '<button class="fuerte" data-enviar="' + esc(v.id) + '">Mandar a Drive</button><span class="mu">en ' + esc(l.equipo) + ' · ' + l.mb + ' MB</span>';
   return '<span class="mu">Sin MP4 todavía</span>';
 }
 
@@ -403,24 +551,22 @@ function pintarShorts() {
   $('sh-sem').textContent = corta(semana) + ' – ' + corta(fin);
   $('sh-fecha').value = desde;
   if (!SHORTS) { poner('sh-lista', esqueleto(4), 'esq'); return; }
+  const vs = (SHORTS.videos || []).filter((v) => v.fecha >= desde && v.fecha <= hasta)
+    .sort((a, b) => a.fecha.localeCompare(b.fecha) || Object.keys(CANALES).indexOf(a.canal) - Object.keys(CANALES).indexOf(b.canal));
+  const sel = vs.find((v) => v.id === elegidoSh);
+  const dias = [...Array(7)].map((_, i) => sumar(semana, i)), listas = (v) => redesDe(v, hoy).filter((x) => x[1] !== 'pendiente').length;
   let html = SHORTS.error ? '<div class="aviso">' + esc(SHORTS.error) + '</div>' : '';
-  const dias = {};
-  SHORTS.videos.filter((v) => v.fecha >= desde && v.fecha <= hasta).forEach((v) => (dias[v.fecha] = dias[v.fecha] || []).push(v));
-  const fechas = Object.keys(dias).sort();
-  if (!fechas.length && !SHORTS.error) html += '<div class="tarj mu">No hay videos programados esta semana.</div>';
-  fechas.forEach((f) => {
-    html += '<div class="dia' + (f === hoy ? ' hoy' : '') + '">' + deIso(f).toLocaleDateString('es', {weekday: 'long', day: 'numeric', month: 'short'}) + (f === hoy ? ' · hoy' : '') + '</div>';
-    dias[f].forEach((v) => {
-      const c = CANALES[v.canal] || [v.canal, '#888'];
-      const chips = REDES.map(([red, letra]) => {
-        const est = v.fecha < hoy ? 'publicado' : (v.redes && v.redes[red]) || 'pendiente';
-        return '<span class="red ' + est + '" title="' + red + ': ' + est + '">' + letra + '</span>';
-      }).join('');
-      html += '<div class="v" style="--c:' + c[1] + '"><div class="mu">' + esc(c[0]) + '</div><div class="t">' + esc(v.titulo) +
-        '</div><div class="redes">' + chips + '</div><div class="acc">' + acciones(v) + '</div></div>';
-    });
-  });
+  html += '<div class="par">' + dias.map((d) => '<div class="dd' + (iso(d) === hoy ? ' hoy' : '') + '">' + d.toLocaleDateString('es', {weekday: 'short'}) + '<span>' + d.getDate() + '</span></div>').join('') +
+    Object.keys(CANALES).map((k) => dias.map((d) => '<div class="ce' + (iso(d) === hoy ? ' hoy' : '') + '">' + vs.filter((v) => v.canal === k && v.fecha === iso(d)).map((v) => {
+      const n = listas(v), pas = v.fecha < hoy;
+      return '<button class="cas' + (pas ? ' pasado' : n > 3 ? ' lleno' : '') + (v === sel ? ' mira' : '') + '" data-sh="' + esc(v.id) + '" style="--c:' + canalDe(v)[1] + ';--f:' + [12, 26, 38, 52, 92][n] + '%" aria-label="' + esc(canalDe(v)[0] + ': ' + v.titulo) + '">' + (pas ? '✓' : n + '/4') + '</button>';
+    }).join('') + '</div>').join('')).join('') + '</div>' +
+    '<div class="canales">' + Object.keys(CANALES).map((k) => '<span style="--c:' + CANALES[k][1] + '"><i></i>' + CANALES[k][0] + '</span>').join('') + '</div>';
+  if (!vs.length && !SHORTS.error) html += '<div class="tarj mu" style="margin-top:14px">No hay videos programados esta semana.</div>';
   poner('sh-lista', html, 'sem-' + desde, dirSemana > 0 ? 'ent-d' : dirSemana < 0 ? 'ent-i' : 'entra');
+  if (sel) pintarFicha(largaDe(sel.fecha, hoy),
+    '<div class="lec" style="--c:' + canalDe(sel)[1] + '"><b>' + esc(canalDe(sel)[0]) + '</b><h2>' + esc(sel.titulo) + '</h2>' + renglonesSh(redesDe(sel, hoy)) + '<div class="acc">' + acciones(sel) + '</div></div>' +
+    vs.filter((v) => v.fecha === sel.fecha && v !== sel).map((v) => '<button class="otro" data-sh="' + esc(v.id) + '" style="--c:' + canalDe(v)[1] + '"><i></i><span><b>' + esc(v.titulo) + '</b><small>' + esc(canalDe(v)[0]) + '</small></span><em>' + (v.fecha < hoy ? '✓' : listas(v) + '/4') + '</em></button>').join(''));
 }
 
 function irSemana(nueva) { dirSemana = nueva > semana ? 1 : nueva < semana ? -1 : 0; semana = nueva; toque(6); pintarShorts(); dirSemana = 0; }
@@ -482,7 +628,7 @@ document.addEventListener('click', (ev) => {
 // ---------- Reddit (tarjetas por día, como Programación pero compactas) ----------
 const ETAPAS_RD = [['guiones', 'Guiones'], ['miniaturas', 'Minis'], ['titulos', 'Títulos'], ['audios', 'Audios'], ['videos', 'Videos']];
 const SIGUIENTE_RD = {guiones: 'Faltan los guiones', miniaturas: 'Siguiente: miniaturas', titulos: 'Siguiente: títulos', audios: 'Siguiente: generar audios', videos: 'Siguiente: generar video'};
-const COLOR_RD = {ok: '#34d399', soon: '#fbbf24', late: '#f87171', idle: '#5b6b8c'};
+const COLOR_RD = {ok: '#34d399', soon: '#fbbf24', late: '#f87171', idle: '#5d6675'};
 
 // Mismas reglas que programacion.estado_dia del estudio.
 function estadoDiaRd(res) {
@@ -507,33 +653,37 @@ function redditDe(estados) {
   return con[0] || null;
 }
 
-function guionRd(rotulo, g) {
-  return g ? '<div class="gu"><span class="mu">' + rotulo + ' · ' + esc(g.d) + '</span><br>' + esc(g.t) + '</div>' : '';
-}
-
-function tarjetaRd(d, hoy) {
-  const e = estadoDiaRd(d.resumen), pasado = d.fecha < hoy;
-  const segs = e.segs.map((s) => '<i class="' + s + '"></i>').join('');
-  const nombres = ETAPAS_RD.map(([k, n]) => '<span>' + n + ' ' + (d.resumen[k] || [0, 0]).join('/') + '</span>').join('');
-  const yt = d.yt ? '<span class="yt ' + d.yt + '">' + (d.yt === 'Subido' ? '▶ Subido' : '⏰ Programado') + '</span>' : '';
-  return '<div class="rd' + (pasado ? ' pas' : '') + '" style="--k:' + COLOR_RD[e.clave] + '">' +
-    '<div class="cab"><b>' + esc(d.nombre) + '</b>' + (d.fecha === hoy ? '<span class="m edita">hoy</span>' : '') + yt +
-    '<span class="pil ' + e.clave + '">' + e.etiqueta + '</span></div>' +
-    '<div class="seg">' + segs + '</div><div class="segn">' + nombres + '</div>' +
-    '<div class="sig">' + esc(e.siguiente) + (d.voz ? ' · <span class="mu">voz ' + esc(d.voz) + '</span>' : '') + '</div>' +
-    ((d.largo || d.corto) ? '<details><summary>Ver guiones</summary>' + guionRd('Largo', d.largo) + guionRd('Corto', d.corto) + '</details>' : '') + '</div>';
-}
-
 function pintarReddit() {
-  const hoy = iso(new Date());
-  const e = redditDe(ESTADOS);
+  const hoy = iso(new Date()), e = redditDe(ESTADOS);
   if (!e) { poner('v-reddit', ESTADOS.equipos.length ? '<div class="tarj mu">Todavía no hay datos de Reddit. Aparecen cuando una PC tiene el agente con la versión nueva.</div>' : esqueleto(4), 'rd-vacio'); return; }
   const dias = e.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const prox = dias.filter((d) => d.fecha >= hoy), pas = dias.filter((d) => d.fecha < hoy).reverse();
-  poner('v-reddit', '<div class="seccion">Hoy y próximos</div>' + (prox.length ? prox.map((d) => tarjetaRd(d, hoy)).join('') : '<div class="tarj mu">No hay días programados.</div>') +
-    (pas.length ? '<div class="seccion">Anteriores</div>' + pas.map((d) => tarjetaRd(d, hoy)).join('') : '') +
-    '<div class="mu" style="font-size:11px;margin-top:8px">Datos de ' + esc(e.equipo) + ' · ' + hace(e.visto, ESTADOS.ahora) + '</div>', 'rd');
+  const sel = dias.find((d) => d.base === elegidoRd);
+  const h = new Date(), uno = new Date(h.getFullYear(), h.getMonth() + mesRd, 1), ini = lunes(uno);
+  const semanas = Math.ceil(((uno.getDay() + 6) % 7 + new Date(uno.getFullYear(), uno.getMonth() + 1, 0).getDate()) / 7);
+  const mes = uno.toLocaleDateString('es', {month: 'long'});
+  let html = '<div class="semana"><button data-mes="-1" aria-label="Mes anterior">‹</button><b>' + mes[0].toUpperCase() + mes.slice(1) + ' ' + uno.getFullYear() + '</b><button data-mes="1" aria-label="Mes siguiente">›</button><button data-mes="0">Hoy</button></div>' +
+    '<div class="par">' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map((x) => '<div class="dd">' + x + '</div>').join('') +
+    [...Array(semanas * 7)].map((_, i) => { const f = sumar(ini, i), t = iso(f), suyos = dias.filter((d) => d.fecha === t);
+      return '<div class="ce' + (f.getMonth() !== uno.getMonth() ? ' fuera' : '') + (t === hoy ? ' hoy' : '') + '">' + (suyos.map((d) => { const s = estadoDiaRd(d.resumen);
+        return '<button class="cas dia-r' + (d.yt ? ' lleno' : '') + (d === sel ? ' mira' : '') + '" data-rd="' + esc(d.base) + '" style="--c:' + COLOR_RD[s.clave] + '" aria-label="' + esc(d.nombre + ': ' + s.siguiente + ', YouTube ' + ytDe(d)) + '">' + f.getDate() + '<u>' + s.segs.map((x) => '<i class="' + x + '"></i>').join('') + '</u></button>'; }).join('') || '<span class="num">' + f.getDate() + '</span>') + '</div>'; }).join('') + '</div>';
+  html += '<div class="canales"><span class="ley lleno"><i></i>programado o subido</span><span class="ley"><i></i>listo, sin programar</span><span class="ley medio"><i></i>en curso</span></div>';
+  poner('v-reddit', html + '<div class="mu" style="margin-top:12px">Datos de ' + esc(e.equipo) + ', ' + hace(e.visto, ESTADOS.ahora) + '</div>', 'rd-' + mesRd);
+  if (sel) { const s = estadoDiaRd(sel.resumen);
+    pintarFicha(esc(sel.nombre) + (sel.fecha === hoy ? ', hoy' : ''), '<div class="lec" style="--c:' + (sel.yt ? COLOR_RD.ok : s.clave === 'idle' ? '#aab0bb' : s.clave === 'ok' ? COLOR_RD.soon : COLOR_RD[s.clave]) + '"><b>' + (sel.yt ? esc(sel.yt) + ' en YouTube' : s.clave === 'ok' ? 'Listo, falta programarlo' : esc(s.siguiente)) + '</b>' +
+      (sel.largo ? '<h2>' + esc(titRd(sel.largo.t)) + '</h2>' : '<h2>Sin guion largo</h2>') + (sel.corto ? '<b>Corto</b><h2 class="co">' + esc(titRd(sel.corto.t)) + '</h2>' : '') +
+      '<ul class="dos">' + ETAPAS_RD.map(([k, n]) => { const r = sel.resumen[k] || [0, 0]; return '<li class="' + (r[1] && r[0] >= r[1] ? 'si' : '') + '"><span>' + (n === 'Minis' ? 'Miniaturas' : n) + '</span><span>' + r[0] + ' de ' + r[1] + '</span></li>'; }).join('') +
+      '<li class="' + (sel.yt ? 'si' : '') + '"><span>YouTube</span><span>' + esc(ytDe(sel)) + '</span></li></ul>' +
+      '<div class="mu">' + [sel.voz && 'Voz ' + esc(sel.voz), sel.largo && 'largo ' + esc(sel.largo.d), sel.corto && 'corto ' + esc(sel.corto.d)].filter(Boolean).join(', ') + '</div>' + '</div>'); }
 }
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-sh],[data-rd],[data-mes],[data-cerrar-f]'); if (!b) return;
+  toque(6);
+  if ('cerrarF' in b.dataset) cerrarFicha();
+  else if (b.dataset.sh) { elegidoSh = b.dataset.sh; pintarShorts(); }
+  else if (b.dataset.rd) { elegidoRd = b.dataset.rd; pintarReddit(); }
+  else { const n = +b.dataset.mes; mesRd = n ? mesRd + n : 0; pintarReddit(); }
+});
 
 // ---------- Seguir Viajando ----------
 const EST_VJ = {pendiente: 'Pendiente', edicion: 'En edición', enviado: 'Enviado', correcciones: 'Correcciones', aprobado: 'Aprobado'};
@@ -675,7 +825,7 @@ function iniciar() {
   const reset = () => { ptr.style.transition = 'transform .25s, opacity .25s'; ptr.style.transform = ''; ptr.style.opacity = 0; ptr.classList.remove('lista'); };
   addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) { activo = false; return; }
-    activo = window.scrollY <= 0; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = dx = 0;
+    activo = window.scrollY <= 0 && !abiertaF(); y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = dx = 0;
     sobre = !!e.target.closest('#sh-lista, #v-shorts .semana') && pestana === 'shorts';
     ptr.style.transition = 'none';
   }, {passive: true});
