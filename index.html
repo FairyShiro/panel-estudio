@@ -646,11 +646,17 @@ function estadoDiaRd(res) {
   return {clave, etiqueta, siguiente, segs};
 }
 
-// El resumen lo publica cada PC; se usa el del agente visto más recientemente.
+// El resumen lo publica cada PC; se usa el del agente visto más recientemente. El estado de YouTube se decide aparte:
+// gana el cambio más reciente (yt_c) entre todas las PC y, sin fecha, el más avanzado. Así una PC atrasada no lo devuelve a pendiente.
+const AVANCE_YT = {Programado: 1, Subido: 2};
+const pesoYt = (d) => (d.yt_c || '') + '|' + (AVANCE_YT[d.yt] || 0);
 function redditDe(estados) {
   const con = (estados.equipos || []).filter((e) => e.reddit && e.reddit.dias);
   con.sort((a, b) => String(b.visto).localeCompare(String(a.visto)));
-  return con[0] || null;
+  if (!con.length) return null;
+  const mejor = {};
+  con.forEach((e) => e.reddit.dias.forEach((d) => { if (!mejor[d.base] || pesoYt(d) > pesoYt(mejor[d.base])) mejor[d.base] = d; }));
+  return Object.assign({}, con[0], {reddit: Object.assign({}, con[0].reddit, {dias: con[0].reddit.dias.map((d) => Object.assign({}, d, {yt: mejor[d.base].yt}))})});
 }
 
 function pintarReddit() {
@@ -804,9 +810,15 @@ async function cargar(manual) {
   b.disabled = false; b.classList.remove('gira');
   if (manual) {
     toque(10);
-    if (pestana === 'shorts') cargarShorts();
-    if (pestana === 'viajando') cargarViajando();
+    cargarShorts(true); cargarViajando(true);   // Inicio también los muestra: se piden siempre
   }
+}
+
+// Con la app abierta: equipos y shorts. Viajando no se repinta solo mientras lo estás usando.
+function refrescar() {
+  if (document.hidden || !CFG) return;
+  cargar(false); cargarShorts(true);
+  if (pestana !== 'viajando') cargarViajando(true);
 }
 
 function iniciar() {
@@ -846,9 +858,9 @@ function iniciar() {
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 leerEnlace();
-if (CFG) { iniciar(); setInterval(() => { if (!document.hidden) cargar(false); }, 60000); }
+if (CFG) { iniciar(); setInterval(refrescar, 40000); }
 else pantallaConfig();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && CFG) cargar(false); });
+document.addEventListener('visibilitychange', refrescar);
 </script>
 </body>
 </html>
