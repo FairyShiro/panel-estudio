@@ -649,7 +649,7 @@ function estadoDiaRd(res) {
 // El resumen lo publica cada PC; se usa el del agente visto más recientemente. El estado de YouTube se decide aparte:
 // gana el cambio más reciente (yt_c) entre todas las PC y, sin fecha, el más avanzado. Así una PC atrasada no lo devuelve a pendiente.
 const AVANCE_YT = {Programado: 1, Subido: 2};
-const pesoYt = (d) => (d.yt_c || '') + '|' + (AVANCE_YT[d.yt] || 0);
+const pesoYt = (d) => (d.yt_c || '0') + '|' + (AVANCE_YT[d.yt] || 0);
 function redditDe(estados) {
   const con = (estados.equipos || []).filter((e) => e.reddit && e.reddit.dias);
   con.sort((a, b) => String(b.visto).localeCompare(String(a.visto)));
