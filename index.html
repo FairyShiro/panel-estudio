@@ -493,9 +493,10 @@ function cuadroReddit(hoy) {
   const dias = rd.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)), d = dias.find((x) => x.fecha >= hoy);
   if (!d) return cuadro('var(--aviso)', 'Reddit de hoy', 'Sin video', 'no hay ningún día preparado');
   const s = estadoDiaRd(d.resumen), et = d.fecha === hoy ? 'Reddit de hoy' : 'Reddit, ' + corta(deIso(d.fecha));
-  if (d.yt) return cuadro('var(--ok)', et, d.yt, d.yt === 'Programado' && d.fecha === hoy ? 'sale a las ' + (HORA_YT - 12) + ' p. m.' : 'en YouTube');
-  const urge = d.fecha === hoy && new Date().getHours() >= HORA_AVISO;
-  return cuadro(urge ? 'var(--mal)' : 'var(--aviso)', et, 'Pendiente', s.clave === 'ok' ? 'video listo, falta programarlo' : esc(s.siguiente));
+  if (d.yt) return cuadro('var(--ok)', et, d.yt, d.yt === 'Programado' && d.fecha === hoy ? 'sale a las ' + (HORA_YT - 12) + ' p. m.' : 'en todas las redes');
+  const urge = d.fecha === hoy && new Date().getHours() >= HORA_AVISO, n = faltanRd(d).length;
+  const falta = n < REDES_RD.length ? 'redes: ' + esc(faltanRd(d).join(', ')) : s.clave === 'ok' ? 'video listo, falta programarlo' : esc(s.siguiente);
+  return cuadro(urge ? 'var(--mal)' : 'var(--aviso)', et, n < REDES_RD.length ? (n === 1 ? 'Falta 1' : 'Faltan ' + n) : 'Pendiente', falta);
 }
 function cuadroShorts(hoy) {
   const sh = SHORTS || (leerCache('shorts-todo') || {}).datos;
@@ -532,6 +533,11 @@ const redDe = (v, r) => { const e = (v.redes && v.redes[r]) || 'pendiente'; retu
 const redesDe = (v, hoy) => REDES.map(([r]) => [NOMBRE_RED[r], v.fecha < hoy ? 'publicado' : redDe(v, r)]);
 // Las PCs mandan los títulos de Reddit cortados a 90 letras: se quita la palabra a medias y se avisa con «…»
 const titRd = (t) => t.length < 90 ? t : t.replace(/[\s,.;]*\S*$/, '') + '…';
+const REDES_RD = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['spotify', 'Spotify']];
+// Una PC sin actualizar solo manda YouTube: de las otras redes no se sabe nada
+const redRd = (d, r) => ytVigente((d.redes && d.redes[r]) || 'Pendiente', d.fecha);
+const faltanRd = (d) => REDES_RD.filter(([r]) => redRd(d, r) === 'Pendiente').map((x) => x[1]);
+const faltaTxt = (d) => { const f = faltanRd(d); return f.length === REDES_RD.length ? 'falta programarlo' : 'falta en ' + f.join(', '); };
 const ytDe = (d) => (d.yt || 'Pendiente').toLowerCase();
 const largaDe = (f, hoy) => { const t = deIso(f).toLocaleDateString('es', {weekday: 'long', day: 'numeric', month: 'long'}); return t[0].toUpperCase() + t.slice(1) + (f === hoy ? ', hoy' : ''); };
 const canalDe = (v) => CANALES[v.canal] || [v.canal, '#888888'];
@@ -702,14 +708,14 @@ const AVANCE_YT = {Programado: 1, Subido: 2};
 // Lo programado cuenta como subido cuando llega su hora (2 p. m.), aunque no haya ninguna PC encendida
 const yaSalio = (f) => new Date() >= new Date(f + 'T14:00:00');
 const ytVigente = (yt, f) => yt === 'Programado' && f && yaSalio(f) ? 'Subido' : yt;
-const pesoYt = (d) => (d.yt_c || '0') + '|' + (AVANCE_YT[d.yt] || 0);
+const pesoYt = (d) => (d.yt_c || '0') + '|' + (d.redes ? 1 : 0) + '|' + (AVANCE_YT[d.yt] || 0);   // con el mismo momento, gana quien sabe de las 4 redes
 function redditDe(estados) {
   const con = (estados.equipos || []).filter((e) => e.reddit && e.reddit.dias);
   con.sort((a, b) => String(b.visto).localeCompare(String(a.visto)));
   if (!con.length) return null;
   const mejor = {};
   con.forEach((e) => e.reddit.dias.forEach((d) => { if (!mejor[d.base] || pesoYt(d) > pesoYt(mejor[d.base])) mejor[d.base] = d; }));
-  return Object.assign({}, con[0], {reddit: Object.assign({}, con[0].reddit, {dias: con[0].reddit.dias.map((d) => Object.assign({}, d, {yt: ytVigente(mejor[d.base].yt, d.fecha)}))})});
+  return Object.assign({}, con[0], {reddit: Object.assign({}, con[0].reddit, {dias: con[0].reddit.dias.map((d) => Object.assign({}, d, {yt: ytVigente(mejor[d.base].yt, d.fecha), redes: mejor[d.base].redes || (mejor[d.base].yt ? {youtube: mejor[d.base].yt} : {})}))})});
 }
 
 function pintarReddit() {
@@ -724,17 +730,17 @@ function pintarReddit() {
     '<div class="par">' + ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map((x) => '<div class="dd">' + x + '</div>').join('') +
     [...Array(semanas * 7)].map((_, i) => { const f = sumar(ini, i), t = iso(f), suyos = dias.filter((d) => d.fecha === t);
       return '<div class="ce' + (f.getMonth() !== uno.getMonth() ? ' fuera' : '') + (t === hoy ? ' hoy' : '') + '">' + (suyos.map((d) => { const s = estadoDiaRd(d.resumen);
-        return '<button class="cas dia-r' + (d.yt ? ' lleno' : '') + (d === sel ? ' mira' : '') + '" data-rd="' + esc(d.base) + '" style="--c:' + COLOR_RD[s.clave] + '" aria-label="' + esc(d.nombre + ': ' + s.siguiente + ', YouTube ' + ytDe(d)) + '">' + f.getDate() + '<u>' + s.segs.map((x) => '<i class="' + x + '"></i>').join('') + '</u></button>'; }).join('') || '<span class="num">' + f.getDate() + '</span>') + '</div>'; }).join('') + '</div>';
-  html += '<div class="canales"><span class="ley lleno"><i></i>programado o subido</span><span class="ley"><i></i>listo, sin programar</span><span class="ley medio"><i></i>en curso</span><span class="ley falta"><i></i>falta mucho</span><span class="ley nada"><i></i>sin empezar</span></div>';
+        return '<button class="cas dia-r' + (d.yt ? ' lleno' : '') + (d === sel ? ' mira' : '') + '" data-rd="' + esc(d.base) + '" style="--c:' + COLOR_RD[s.clave] + '" aria-label="' + esc(d.nombre + ': ' + s.siguiente + ', ' + (d.yt ? ytDe(d) + ' en todas las redes' : faltaTxt(d))) + '">' + f.getDate() + '<u>' + s.segs.map((x) => '<i class="' + x + '"></i>').join('') + '</u></button>'; }).join('') || '<span class="num">' + f.getDate() + '</span>') + '</div>'; }).join('') + '</div>';
+  html += '<div class="canales"><span class="ley lleno"><i></i>en todas las redes</span><span class="ley"><i></i>listo, sin programar</span><span class="ley medio"><i></i>en curso</span><span class="ley falta"><i></i>falta mucho</span><span class="ley nada"><i></i>sin empezar</span></div>';
   const toca = dias.filter((d) => d.fecha >= hoy && (!d.yt || estadoDiaRd(d.resumen).clave !== 'ok')).slice(0, 3);
   if (toca.length) html += '<div class="seccion">Lo siguiente</div>' + toca.map((d) => { const s = estadoDiaRd(d.resumen);
-    return '<button class="otro" data-rd="' + esc(d.base) + '" style="--c:' + COLOR_RD[s.clave] + '"><i></i><span><b>' + esc(largaDe(d.fecha, hoy)) + '</b><small>' + esc(s.clave === 'ok' ? 'Listo, falta programarlo' : s.siguiente) + '</small></span></button>'; }).join('');
+    return '<button class="otro" data-rd="' + esc(d.base) + '" style="--c:' + COLOR_RD[s.clave] + '"><i></i><span><b>' + esc(largaDe(d.fecha, hoy)) + '</b><small>' + esc((s.clave === 'ok' ? 'Listo' : s.siguiente) + (s.clave === 'ok' || faltanRd(d).length < REDES_RD.length ? ', ' + faltaTxt(d) : '')) + '</small></span></button>'; }).join('');
   poner('v-reddit', html + '<div class="mu" style="margin-top:12px">Datos de ' + esc(e.equipo) + ', ' + hace(e.visto, ESTADOS.ahora) + '</div>', 'rd-' + mesRd);
   if (sel) { const s = estadoDiaRd(sel.resumen);
-    pintarFicha(esc(sel.nombre) + (sel.fecha === hoy ? ', hoy' : ''), '<div class="lec" style="--c:' + (sel.yt ? COLOR_RD.ok : s.clave === 'idle' ? '#aab0bb' : s.clave === 'ok' ? COLOR_RD.soon : COLOR_RD[s.clave]) + '"><b>' + (sel.yt ? esc(sel.yt) + ' en YouTube' : s.clave === 'ok' ? 'Listo, falta programarlo' : esc(s.siguiente)) + '</b>' +
+    pintarFicha(esc(sel.nombre) + (sel.fecha === hoy ? ', hoy' : ''), '<div class="lec" style="--c:' + (sel.yt ? COLOR_RD.ok : s.clave === 'idle' ? '#aab0bb' : s.clave === 'ok' ? COLOR_RD.soon : COLOR_RD[s.clave]) + '"><b>' + (sel.yt ? esc(sel.yt) + ' en todas las redes' : faltanRd(sel).length < REDES_RD.length ? esc(faltaTxt(sel).replace('falta', 'Falta')) : s.clave === 'ok' ? 'Listo, falta programarlo' : esc(s.siguiente)) + '</b>' +
       (sel.largo ? '<h2>' + esc(titRd(sel.largo.t)) + '</h2>' : '<h2>Sin guion largo</h2>') + (sel.corto ? '<b>Corto</b><h2 class="co">' + esc(titRd(sel.corto.t)) + '</h2>' : '') +
       '<ul class="dos">' + ETAPAS_RD.map(([k, n]) => { const r = sel.resumen[k] || [0, 0]; return '<li class="' + (r[1] && r[0] >= r[1] ? 'si' : '') + '"><span>' + (n === 'Minis' ? 'Miniaturas' : n) + '</span><span>' + r[0] + ' de ' + r[1] + '</span></li>'; }).join('') +
-      '<li class="' + (sel.yt ? 'si' : '') + '"><span>YouTube</span><span>' + esc(ytDe(sel)) + '</span></li></ul>' +
+      '</ul>' + renglonesSh(REDES_RD.map(([r, n]) => [n, redRd(sel, r).toLowerCase()])) +
       '<div class="mu">' + [sel.voz && 'Voz ' + esc(sel.voz), sel.largo && 'largo ' + esc(sel.largo.d), sel.corto && 'corto ' + esc(sel.corto.d)].filter(Boolean).join(', ') + '</div>' + '</div>'); }
 }
 
