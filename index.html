@@ -266,6 +266,20 @@ select[data-antes]{font-weight:600;padding:0 8px}
 #ficha .cuerpo{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px}
 #ficha .lec{margin:0}#ficha .otro{background:#272a30;border-color:transparent}
 #ficha .lec h2.co{margin-bottom:14px}#ficha .lec .mu:last-child{margin-top:-4px}
+
+/* uso de cada equipo: una línea en la tarjeta y el detalle en la ventana flotante */
+.tarj[data-eq]{cursor:pointer}.tarj[data-eq]:active{background:#22252a}
+.uso-pre{display:flex;gap:10px;align-items:center;margin-top:11px;border-top:1px solid var(--linea);padding-top:9px;font-size:13.5px}
+.uso-pre span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uso-pre em{font-style:normal;color:var(--acento);font-weight:600;flex:none}
+.uso-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:2px 4px 14px}
+#ficha .uso-dias button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:6px 0;background:none;color:var(--mu);font-size:12px}
+.uso-dias i{display:flex;align-items:flex-end;width:14px;height:56px;border-radius:4px;background:var(--surco);overflow:hidden}
+.uso-dias u{display:block;width:100%;background:#6c7585}
+#ficha .uso-dias button.on{background:#2c3038;color:var(--tx)}.uso-dias button.on u{background:var(--acento)}
+.uso-tot{display:flex;gap:22px;margin:0 6px 6px}.uso-tot b{display:block;font:600 26px/1.15 var(--rot)}
+.uso-app{margin:11px 6px 0}.uso-app .fila{justify-content:space-between;font-size:14.5px}.uso-app .fila span{min-width:0;overflow-wrap:anywhere}
+.uso-app .fila b{font-size:15px;flex:none}
 </style>
 </head>
 <body>
@@ -431,11 +445,45 @@ function tarjeta(e) {
       '<div class="barra"><i class="' + clase + '" style="width:' + pct + '%"></i></div></div>';
   }).join('');
   const t = e.trabajo ? '<div class="mu" style="color:var(--acento)">Trabajando: ' + esc(e.trabajo.accion) + '</div>' : '';
-  return '<div class="tarj"><div class="fila"><span class="punto' + (activo ? ' si' : '') + '"></span><b>' + esc(e.equipo) +
+  return '<div class="tarj" role="button" tabindex="0" data-eq="' + esc(e.equipo) + '"><div class="fila"><span class="punto' + (activo ? ' si' : '') + '"></span><b>' + esc(e.equipo) +
     '</b><span class="mu" style="margin-left:auto">' + (activo ? 'en línea' : 'apagada o sin conexión') + '</span></div>' +
     '<div class="mu">Visto ' + hace(e.visto, ESTADOS.ahora) + ' · estudio v' + esc(e.version_estudio) +
-    (e.estudio_abierto ? ' · abierto' : '') + '</div>' + t + discos + '</div>';
+    (e.estudio_abierto ? ' · abierto' : '') + '</div>' + t + discos + usoPrevio(e) + '</div>';
 }
+
+// ---------- Uso de cada equipo (lo anota uso_equipo.py en cada PC) ----------
+let elegidoEq = '', diaUso = '';
+const duracion = (s) => { const m = Math.round(s / 60); return m < 1 ? (s ? 'menos de 1 min' : '0 min') : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min'; };
+
+function usoPrevio(e) {
+  if (!e.uso) return '';   // agente anterior: la tarjeta queda como antes
+  const d = e.uso.find((x) => x.fecha === iso(new Date())), top = d && d.apps.find((a) => a[0] !== 'Otros');
+  const texto = !d ? 'Hoy sin datos de uso' : 'Hoy ' + duracion(d.activa) + ' activa' + (top ? ' · ' + esc(top[0]) : '');
+  return '<div class="uso-pre"><span>' + texto + '</span><em>Ver uso ›</em></div>';
+}
+
+function pintarUso() {
+  const e = ESTADOS.equipos.find((x) => x.equipo === elegidoEq);
+  if (!e) return;
+  if (!e.uso) return pintarFicha(esc(e.equipo), '<div class="mu" style="padding:4px 6px 8px">Todavía no hay datos de uso. Aparecen cuando esta PC tiene el agente con la versión nueva.</div>');
+  const hoy = iso(new Date()), fechas = [...Array(7)].map((_, i) => iso(sumar(new Date(), i - 6)));
+  const de = (f) => e.uso.find((x) => x.fecha === f) || {fecha: f, encendida: 0, activa: 0, apps: []};
+  if (fechas.indexOf(diaUso) < 0) diaUso = hoy;
+  const d = de(diaUso), tope = Math.max(3600, ...fechas.map((f) => de(f).activa)), mayor = Math.max(1, ...d.apps.map((a) => a[1]));
+  const cuerpo = '<div class="uso-dias">' + fechas.map((f) => '<button class="' + (f === diaUso ? 'on' : '') + '" data-usodia="' + f + '" aria-label="' + esc(largaDe(f, hoy) + ', ' + duracion(de(f).activa) + ' activa') + '"><i><u style="height:' + Math.round(de(f).activa / tope * 100) + '%"></u></i>' +
+      deIso(f).toLocaleDateString('es', {weekday: 'short'}) + '</button>').join('') + '</div>' +
+    '<div class="mu" style="margin:0 6px 8px">' + esc(largaDe(diaUso, hoy)) + '</div>' +
+    '<div class="uso-tot"><div><b>' + duracion(d.activa) + '</b><span class="mu">activa</span></div><div><b>' + duracion(d.encendida) + '</b><span class="mu">encendida</span></div></div>' +
+    (d.apps.length ? d.apps.map(([n, s]) => '<div class="uso-app"><div class="fila"><span>' + esc(n) + '</span><b>' + duracion(s) + '</b></div><div class="barra"><i style="width:' + Math.round(s / mayor * 100) + '%"></i></div></div>').join('')
+      : '<div class="mu" style="margin:12px 6px">Sin actividad anotada ese día.</div>') +
+    '<div class="mu" style="margin:16px 6px 4px">Datos de ' + hace(e.visto, ESTADOS.ahora) + '</div>';
+  pintarFicha(esc(e.equipo), cuerpo);
+}
+
+document.addEventListener('keydown', (ev) => {
+  const t = ev.target.closest && ev.target.closest('[data-eq]');
+  if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); elegidoEq = t.dataset.eq; diaUso = ''; pintarUso(); }
+});
 
 /* ---------- Inicio: lo que de verdad importa es si ya está programado ---------- */
 const HORA_YT = 14, HORA_AVISO = 12;   // Reddit sale a las 2; desde mediodía, si sigue pendiente, el cuadro se pone rojo
@@ -502,7 +550,7 @@ function pintarFicha(titulo, html) {
 function cerrarFicha(desdeAtras) {
   if (!abiertaF()) return;
   $('ficha').classList.remove('abierta'); $('ficha').style.transform = ''; $('velof').classList.remove('abierto');
-  elegidoSh = elegidoRd = '';
+  elegidoSh = elegidoRd = elegidoEq = '';
   document.querySelectorAll('.cas.mira').forEach((x) => x.classList.remove('mira'));
   $('sh-lista')._h = $('v-reddit')._h = null;
   if (!desdeAtras) history.back();
@@ -691,11 +739,13 @@ function pintarReddit() {
 }
 
 document.addEventListener('click', (ev) => {
-  const b = ev.target.closest('[data-sh],[data-rd],[data-mes],[data-cerrar-f]'); if (!b) return;
+  const b = ev.target.closest('[data-sh],[data-rd],[data-mes],[data-eq],[data-usodia],[data-cerrar-f]'); if (!b) return;
   toque(6);
   if ('cerrarF' in b.dataset) cerrarFicha();
   else if (b.dataset.sh) { elegidoSh = b.dataset.sh; pintarShorts(); }
   else if (b.dataset.rd) { elegidoRd = b.dataset.rd; pintarReddit(); }
+  else if (b.dataset.eq) { elegidoEq = b.dataset.eq; diaUso = ''; pintarUso(); }
+  else if (b.dataset.usodia) { diaUso = b.dataset.usodia; pintarUso(); }
   else { const n = +b.dataset.mes; mesRd = n ? mesRd + n : 0; pintarReddit(); }
 });
 
@@ -797,6 +847,7 @@ function pintarEquipos(r) {
   if (pestana === 'equipos') pintarInicio();
   if (pestana === 'shorts') pintarShorts();
   if (pestana === 'reddit') pintarReddit();
+  if (elegidoEq) pintarUso();
 }
 
 async function cargar(manual) {
