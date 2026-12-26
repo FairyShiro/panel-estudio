@@ -1,8 +1,8 @@
 // Service worker del panel móvil. Guarda la «carcasa» de la app para abrirla sin conexión.
 // Estrategia: primero la red (así una versión nueva llega sola al abrir con señal) y, si no hay red, lo guardado.
 // Los datos (Apps Script) NO pasan por aquí: la propia página guarda su última copia.
-const CACHE = 'estudio-v1';
-const CARCASA = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'estudio-v2';
+const CARCASA = ['./', 'index.html', 'manifest.webmanifest', 'logo-192.png', 'logo-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CARCASA)).then(() => self.skipWaiting()));

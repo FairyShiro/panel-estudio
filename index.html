@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-maskable-512.png">
 <title>Estudio</title>
 <style>
   :root{--fondo:#0b1220;--card:#111a2e;--card2:#16213b;--linea:#23304d;--tx:#e8eefc;--mu:#8fa1c7;--ok:#34d399;--mal:#f87171;--aviso:#fbbf24;--acento:#ff7a45;--r:18px;--suave:cubic-bezier(.2,.8,.2,1)}
@@ -280,10 +280,101 @@ select[data-antes]{font-weight:600;padding:0 8px}
 .uso-tot{display:flex;gap:22px;margin:0 6px 6px}.uso-tot b{display:block;font:600 26px/1.15 var(--rot)}
 .uso-app{margin:11px 6px 0}.uso-app .fila{justify-content:space-between;font-size:14.5px}.uso-app .fila span{min-width:0;overflow-wrap:anywhere}
 .uso-app .fila b{font-size:15px;flex:none}
+
+/* ===== Diseño del 25-12-2026: cristal. Fondo negro, piezas sin borde, barra flotante con burbuja y ventanas que crecen
+   desde lo que se toca. Manda sobre lo de arriba ===== */
+:root{--fondo:#000;--card:#151517;--card2:#1c1c1f;--base:#151517;--linea:rgba(255,255,255,.08);--tx:#f6f6f8;--mu:#a1a1aa;--tecla:rgba(255,255,255,.1);--hondo:rgba(255,255,255,.08);--surco:rgba(255,255,255,.15);--r:22px;
+  --rot:system-ui,-apple-system,"Segoe UI Variable Display","Segoe UI",Roboto,sans-serif;--vidrio:rgba(30,30,33,.58);--niebla:blur(24px) saturate(185%);--muelle:cubic-bezier(.22,1.16,.36,1);--fluir:cubic-bezier(.2,.85,.25,1);--arriba:env(safe-area-inset-top,0px);--abajo:env(safe-area-inset-bottom,0px)}
+html,body{overflow-x:clip}body{background:#000;padding:0 16px calc(112px + var(--abajo))}#app>div{margin:0 -16px;padding:0 16px}
+b,h1,h2,.gr{letter-spacing:-.02em}
+button,a.btn{border-radius:99px;transition:scale .28s var(--muelle),background-color .2s,color .2s,opacity .2s}
+button:active,a.btn:active,.tile:active,.atajos label:active,.tarj[data-eq]:active{transform:none;scale:.95}
+input,select{border-color:transparent;border-radius:14px}
+/* cabecera: título grande que flota; lo que sube se difumina debajo */
+.cab-app{z-index:20;margin:0 -16px 16px;padding:calc(14px + var(--arriba)) 16px 10px;background:none;border:0;pointer-events:none}
+.cab-app>*{pointer-events:auto}
+.cab-app h1{font:700 32px/1.1 var(--rot);letter-spacing:-.04em;gap:11px;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+.cab-app h1 span{display:inline-block}
+.cab-app .mu{color:rgba(246,246,248,.72);font-size:12px;transition:opacity .25s}.bajo .cab-app .mu{opacity:0}
+.logo{width:32px;height:32px;border-radius:10px;background:none;transition:scale .3s var(--muelle),opacity .2s,margin .3s var(--fluir)}
+.logo::after{margin:0;border:0;width:32px;height:32px;border-radius:10px;background:url(logo-192.png) center/cover}
+.logo.fuera-l{scale:.3;opacity:0;margin-right:-43px}
+#ref{width:42px;height:42px;border-radius:50%;background:var(--vidrio);backdrop-filter:var(--niebla);-webkit-backdrop-filter:var(--niebla)}
+.bruma{position:fixed;left:0;right:0;z-index:15;pointer-events:none;top:0;height:calc(86px + var(--arriba))}
+.bruma i{position:absolute;inset:0;--b:2px;backdrop-filter:blur(var(--b));-webkit-backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.bruma i:nth-child(2){--b:5px;-webkit-mask-image:linear-gradient(#000 48%,transparent 82%);mask-image:linear-gradient(#000 48%,transparent 82%)}
+.bruma i:nth-child(3){--b:12px;-webkit-mask-image:linear-gradient(#000 22%,transparent 58%);mask-image:linear-gradient(#000 22%,transparent 58%)}
+.bruma::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,.4) 58%,transparent);opacity:0;transition:opacity .3s}.bajo .bruma::after,body:not(.con-heroe) .bruma::after{opacity:1}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(120px + var(--abajo));z-index:15;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.82) 72%)}
+/* barra de abajo: flota, y la burbuja se estira hacia la pestaña elegida */
+.tabs{left:16px;right:16px;bottom:calc(14px + var(--abajo));max-width:440px;margin:0 auto;height:62px;padding:5px;border:0;border-radius:99px;background:var(--vidrio);backdrop-filter:var(--niebla);-webkit-backdrop-filter:var(--niebla);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 12px 34px rgba(0,0,0,.5)}
+.tabs .ind{width:auto;height:auto;top:5px;bottom:5px;left:calc(5px + (100% - 10px)/4*var(--n,0));right:calc(5px + (100% - 10px)/4*(3 - var(--n,0)));transform:none;border-radius:99px;background:rgba(255,255,255,.17);transition:left .5s var(--fluir),right .24s var(--fluir)}
+.tabs .ind::after{display:none}.tabs.izq .ind{transition-duration:.24s,.5s}
+.tabs button{position:relative;z-index:1;font-size:0;gap:0;padding:0;justify-content:center;color:#c9c9d0;border-radius:99px;background:none}
+.tabs button.on{color:#fff}.tabs button.on .ic{color:#fff}.tabs .ic svg{width:25px;height:25px;transition:fill .2s}
+.tabs button.on .ic svg{fill:currentColor}#p-shorts.on path,#p-viajando.on circle{fill:#333337;stroke:#333337}
+/* superficies */
+.tarj,.tile,.vj,.otro,.dinero{border:0;border-radius:var(--r);background:var(--card)}
+.tarj{padding:16px 17px}.tile{padding:14px 16px}
+.seccion,.serie{font:700 20px var(--rot);letter-spacing:-.025em;margin:26px 2px 11px}
+.tile .et{color:var(--tx);font-weight:600}.tile .gr{font-weight:700;letter-spacing:-.03em}.resumen{grid-template-columns:1fr 1fr}.resumen .tile:first-child{grid-column:1/-1;min-height:0}
+.tile[style]{background:linear-gradient(135deg,color-mix(in srgb,var(--k) 20%,var(--base)),var(--base) 62%)}
+.punto.si{box-shadow:0 0 12px var(--ok)}.uso-pre{border-top-color:var(--linea)}
+/* portada: el video de Reddit que toca, con el color de su estado */
+.heroe{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:calc(100% + 32px);margin:calc(-82px - var(--arriba)) -16px 6px;padding:calc(128px + var(--arriba)) 18px 34px;min-height:350px;justify-content:flex-end;text-align:left;border-radius:0;overflow:hidden;white-space:normal;font-weight:400;
+  background:linear-gradient(transparent 38%,rgba(0,0,0,.6) 74%,#000),radial-gradient(95% 78% at 88% 6%,color-mix(in srgb,var(--k) 92%,#fff),transparent 72%),radial-gradient(90% 74% at 6% 26%,color-mix(in srgb,var(--k) 58%,#1b2a6b),transparent 74%),#0a0a0c}
+.heroe:active{scale:1}.heroe:active .ver{scale:.93}
+.heroe .num-f{position:absolute;right:8px;top:calc(56px + var(--arriba));font:800 190px/1 var(--rot);letter-spacing:-.07em;color:rgba(255,255,255,.13)}
+.heroe>span{position:relative}.heroe .et{font-size:14px;font-weight:600;color:rgba(255,255,255,.8)}
+.heroe .gr{font:700 34px/1.08 var(--rot);letter-spacing:-.04em;color:#fff}
+.heroe .ti{font-size:15.5px;font-weight:600;line-height:1.3;color:#fff;margin-top:5px;max-width:34ch;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.heroe .pq{font-size:13.5px;color:rgba(255,255,255,.72)}
+.heroe .ver{margin-top:11px;padding:8px 17px;border-radius:99px;background:rgba(255,255,255,.72);color:#0b0b0d;font-weight:700;font-size:14px;transition:scale .28s var(--muelle)}
+#sinred,#aviso{position:relative;z-index:2}.sinred{border:0;border-radius:18px;background:rgba(80,58,16,.9)}
+/* calendarios: piezas de color, sin rayas */
+.semana button,.atajos button,.atajos label{border-radius:99px}.semana b{font-weight:700;font-size:18px}
+.par{border:0;border-radius:var(--r);padding:5px}.par .dd,.par .ce,.par .ce:nth-child(n),.par.sh .ce:nth-child(n){border:0}.par .dd{font-weight:600}
+.par .dd.hoy{background:#f6f6f8;color:#0b0b0d;border-radius:16px}.par .dd.hoy span{color:#0b0b0d}
+.par .ce{padding:2px}.par .ce.hoy{background:none}.ce.hoy .dia-r{box-shadow:0 0 0 2px #fff}.fuera{background:none}.par .fila-c{border:0;background:none;padding:9px 9px 4px;font-weight:700}
+.cas{border:0;border-radius:14px;font-weight:700;background:linear-gradient(135deg,color-mix(in srgb,var(--c) calc(var(--f,12%) + 18%),var(--base)),color-mix(in srgb,var(--c) calc(var(--f,12%)*.6),var(--base)))}
+.cas.lleno{background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 72%,var(--base)))}
+.cas.pasado{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 30%,var(--base)),color-mix(in srgb,var(--c) 11%,var(--base)));color:#c9c9d0}
+.cas.dia-r{padding:8px 6px 8px}.cas.mira{box-shadow:0 0 0 2px rgba(255,255,255,.9)}.ce.hoy .num{color:#fff}
+.otro{padding:12px 15px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 22%,var(--base)),var(--base) 58%)}.otro i{display:none}
+/* viajando */
+.dinero{background:linear-gradient(135deg,color-mix(in srgb,var(--ok) 36%,var(--base)),color-mix(in srgb,var(--ok) 9%,var(--base)))}
+.dinero .gr{color:#fff;font-weight:700;letter-spacing:-.04em}.dinero .mu{color:rgba(255,255,255,.75)}
+.chips{flex-wrap:nowrap;gap:3px;padding:4px;border-radius:99px;background:var(--card)}.chip{background:none;padding:0 6px;border-radius:99px}.chip.on{background:rgba(255,255,255,.2);color:#fff}
+.vj{border-radius:20px}select[data-antes]{border-color:transparent!important}.m{border-radius:99px;padding:4px 10px}
+.esq{border:0;background:linear-gradient(100deg,var(--card) 30%,#2a2a2e 50%,var(--card) 70%);background-size:300% 100%}
+/* ventanas */
+#velof,#velo{background:rgba(0,0,0,.58);transition:opacity .3s}
+#ficha{border:0;border-radius:30px;background:rgba(26,26,29,.84);backdrop-filter:var(--niebla);-webkit-backdrop-filter:var(--niebla);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 30px 80px rgba(0,0,0,.7);transform:none;transform-origin:var(--ox,50%) var(--oy,100%);scale:.15;opacity:0;transition:scale .3s var(--fluir),opacity .2s .05s,transform .3s var(--fluir),visibility 0s .3s}
+#ficha.abierta{scale:1;opacity:1;transition:scale .46s var(--muelle),opacity .16s,transform .3s var(--fluir)}
+#ficha header{padding:18px 10px 8px 20px}#ficha header b{font:700 19px var(--rot);letter-spacing:-.025em}#ficha header button{background:rgba(255,255,255,.12);color:var(--tx);width:36px;height:36px;min-height:0;font-size:14px;margin-right:4px}#ficha .asa{background:rgba(255,255,255,.28)}
+#ficha .cuerpo{padding:0 12px 12px}
+.lec{border-radius:22px;color:var(--tx);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 62%,var(--base)),color-mix(in srgb,var(--c) 16%,var(--base)) 78%)}
+.lec .mu,.lec .est{color:rgba(255,255,255,.72)}.lec h2{font-weight:700;letter-spacing:-.03em}.lec li{border-top-color:rgba(255,255,255,.13)}.lec summary{color:var(--tx)}.lec .dos{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}.lec li{font-size:14px;gap:6px}
+.lec .acc .btn,.lec .acc button,.lec .acc .btn.fuerte,.lec .acc button.fuerte{background:rgba(255,255,255,.92);color:#0b0b0d;font-weight:700}
+.lec .acc .btn.sec{color:#fff;box-shadow:none;background:rgba(255,255,255,.18)}
+#ficha .otro{background:linear-gradient(110deg,color-mix(in srgb,var(--c) 26%,#222225),#222225 58%)}
+#ficha .uso-dias button{border-radius:16px}#ficha .uso-dias button.on{background:rgba(255,255,255,.13)}.uso-tot{margin-top:4px}
+#hoja{left:10px;right:10px;bottom:calc(10px + var(--abajo));border:0;border-radius:30px;padding:12px 20px 20px;background:rgba(30,30,33,.88);backdrop-filter:var(--niebla);-webkit-backdrop-filter:var(--niebla);transform:translateY(calc(110% + 20px));transition:transform .42s var(--muelle)}#hoja .asa{background:rgba(255,255,255,.28)}
+#toast{border:0;border-radius:99px;background:rgba(246,246,248,.92);color:#0b0b0d;font-weight:600;bottom:calc(92px + var(--abajo));transition:transform .42s var(--muelle),opacity .25s}#toast.mal{background:#b3302b;color:#fff}
+#ptr{top:calc(64px + var(--arriba));background:var(--vidrio);border:0;backdrop-filter:var(--niebla);-webkit-backdrop-filter:var(--niebla)}
+/* la pantalla que sale se apaga mientras entra la nueva */
+.saliente{position:fixed;z-index:1;pointer-events:none;padding:0 16px;margin:0}.saliente *{animation:none!important;transition:none!important}
+.entra>*{animation:asoma .42s var(--fluir) both;animation-delay:calc(var(--i,0)*26ms)}
+@keyframes asoma{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:385px){.lec .dos{column-gap:12px}.lec li{font-size:13px}}
+@media (max-width:350px){.lec .dos{grid-template-columns:1fr}}
+@media (max-height:640px){.heroe{min-height:290px}.heroe .num-f{font-size:150px}}
+@media (prefers-reduced-transparency:reduce){.tabs,#ref,#ficha,#hoja,#ptr{background:#1c1c1f;backdrop-filter:none;-webkit-backdrop-filter:none}.bruma i{display:none}}
 </style>
 </head>
 <body>
-<header class="cab-app"><h1><i class="logo"></i>Estudio</h1><span id="hora" class="mu"></span><button id="ref" onclick="cargar(true)" aria-label="Actualizar">↻</button></header>
+<div class="bruma" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="cab-app"><h1><i class="logo"></i><span id="titulo">Estudio</span></h1><span id="hora" class="mu"></span><button id="ref" onclick="cargar(true)" aria-label="Actualizar">↻</button></header>
 <div id="ptr">↓</div>
 <div id="config" style="display:none"></div>
 <div id="app">
@@ -488,15 +579,15 @@ document.addEventListener('keydown', (ev) => {
 /* ---------- Inicio: lo que de verdad importa es si ya está programado ---------- */
 const HORA_YT = 14, HORA_AVISO = 12;   // Reddit sale a las 2; desde mediodía, si sigue pendiente, el cuadro se pone rojo
 function cuadroReddit(hoy) {
-  const rd = redditDe(ESTADOS), cuadro = (k, et, gr, pq) => '<button class="tile" style="--k:' + k + '" onclick="ir(\'reddit\')"><div class="et">' + et + '</div><div class="gr">' + gr + '</div><div class="pq">' + pq + '</div></button>';
-  if (!rd) return cuadro('var(--tx)', 'Reddit', '—', 'sin datos aún');
+  const rd = redditDe(ESTADOS), cuadro = (k, et, gr, pq, d) => '<button class="heroe" style="--k:' + k + '" onclick="ir(\'reddit\')">' + (d ? '<i class="num-f" aria-hidden="true">' + deIso(d.fecha).getDate() + '</i>' : '') + '<span class="et">' + et + '</span><span class="gr">' + gr + '</span><span class="pq">' + pq + '</span>' + (d && d.largo ? '<span class="ti">' + esc(titRd(d.largo.t)) + '</span>' : '') + '<span class="ver">Ver →</span></button>';
+  if (!rd) return cuadro('#5d6b92', 'Reddit', '—', 'sin datos aún');
   const dias = rd.reddit.dias.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)), d = dias.find((x) => x.fecha >= hoy);
   if (!d) return cuadro('var(--aviso)', 'Reddit de hoy', 'Sin video', 'no hay ningún día preparado');
   const s = estadoDiaRd(d.resumen), et = d.fecha === hoy ? 'Reddit de hoy' : 'Reddit, ' + corta(deIso(d.fecha));
-  if (d.yt) return cuadro('var(--ok)', et, d.yt, d.yt === 'Programado' && d.fecha === hoy ? 'sale a las ' + (HORA_YT - 12) + ' p. m.' : 'en todas las redes');
+  if (d.yt) return cuadro('var(--ok)', et, d.yt, d.yt === 'Programado' && d.fecha === hoy ? 'sale a las ' + (HORA_YT - 12) + ' p. m.' : 'en todas las redes', d);
   const urge = d.fecha === hoy && new Date().getHours() >= HORA_AVISO, n = faltanRd(d).length;
   const falta = n < REDES_RD.length ? 'redes: ' + esc(faltanRd(d).join(', ')) : s.clave === 'ok' ? 'video listo, falta programarlo' : esc(s.siguiente);
-  return cuadro(urge ? 'var(--mal)' : 'var(--aviso)', et, n < REDES_RD.length ? (n === 1 ? 'Falta 1' : 'Faltan ' + n) : 'Pendiente', falta);
+  return cuadro(urge ? 'var(--mal)' : 'var(--aviso)', et, n < REDES_RD.length ? (n === 1 ? 'Falta 1' : 'Faltan ' + n) : 'Pendiente', falta, d);
 }
 function cuadroShorts(hoy) {
   const sh = SHORTS || (leerCache('shorts-todo') || {}).datos;
@@ -518,7 +609,7 @@ function resumen() {
     tVj = '<button class="tile" style="--k:var(--ok)" onclick="ir(\'viajando\')"><div class="et">Te deben</div><div class="gr" data-fmt="dinero" data-cuenta="' + (vj.debe * vj.tarifa) + '">' + dinero(vj.debe * vj.tarifa) +
       '</div><div class="pq">' + vj.debe + (vj.debe === 1 ? ' video' : ' videos') + ' · ' + vj.pendientes + ' por empezar</div></button>';
   }
-  return '<div class="resumen">' + cuadroReddit(hoy) + cuadroShorts(hoy) + tVj + tEq + '</div>';
+  return cuadroReddit(hoy) + '<div class="resumen">' + cuadroShorts(hoy) + tVj + tEq + '</div>';
 }
 
 function pintarInicio() {
@@ -550,6 +641,7 @@ function pintarFicha(titulo, html) {
   const f = $('ficha'), todo = '<header><i class="asa"></i><b>' + titulo + '</b><button data-cerrar-f aria-label="Cerrar">✕</button></header><div class="cuerpo">' + html + '</div>';
   if (f._h !== todo) { f._h = todo; f.innerHTML = todo; }
   if (abiertaF()) return;
+  if (tocado) { f.style.setProperty('--ox', tocado[0] - f.offsetLeft + 'px'); f.style.setProperty('--oy', tocado[1] - f.offsetTop + 'px'); }
   f.style.transform = ''; f.classList.add('abierta'); $('velof').classList.add('abierto');
   history.pushState({ficha: 1}, '');
 }
@@ -830,8 +922,39 @@ document.addEventListener('change', async (ev) => {
 });
 
 // ---------- General ----------
+/* Movimiento, como en el estudio: la pantalla anterior se apaga deslizándose mientras entra la nueva,
+   el título cambia difuminándose y las ventanas crecen desde el punto que se tocó */
+let tocado = null;
+addEventListener('pointerdown', (e) => { tocado = [e.clientX, e.clientY]; }, true);
+const TITULOS = {equipos: 'Inicio', reddit: 'Reddit', shorts: 'Shorts', viajando: 'Viajando'};
+function encabezar() {  // en Inicio, arriba del todo, va la marca; al bajar o en otra pestaña, el nombre de la pantalla
+  const bajo = scrollY > 40, marca = pestana === 'equipos' && !bajo, t = marca ? 'Estudio' : TITULOS[pestana], el = $('titulo');
+  document.body.classList.toggle('bajo', bajo);
+  document.body.classList.toggle('con-heroe', pestana === 'equipos');
+  document.querySelector('.logo').classList.toggle('fuera-l', !marca);
+  if (el.textContent === t) return;
+  el.textContent = t;
+  if (!sinMovimiento()) el.animate([{opacity: 0, filter: 'blur(9px)', transform: 'translateY(5px)'}, {opacity: 1, filter: 'blur(0)', transform: 'none'}], {duration: 320, easing: 'cubic-bezier(.2,.85,.25,1)'});
+}
+addEventListener('scroll', encabezar, {passive: true});
+function cruzar(antes, p) {
+  const lado = Math.sign(ORDEN_PESTANAS.indexOf(p) - ORDEN_PESTANAS.indexOf(antes)), viejo = $('v-' + antes);
+  $('tabs').classList.toggle('izq', lado < 0);
+  if (sinMovimiento() || document.hidden) return;
+  const r = viejo.getBoundingClientRect(), copia = viejo.cloneNode(true);
+  document.querySelectorAll('.saliente').forEach((x) => x.remove());
+  copia.removeAttribute('id'); copia.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+  copia.className = 'saliente'; copia.setAttribute('aria-hidden', 'true');
+  copia.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px';
+  document.body.append(copia);
+  copia.animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateX(' + -22 * lado + 'px)'}], {duration: 200, easing: 'ease-out', fill: 'forwards'}).onfinish = () => copia.remove();
+  setTimeout(() => copia.remove(), 600);
+  $('v-' + p).animate([{opacity: 0, transform: 'translateX(' + 40 * lado + 'px)'}, {opacity: 1, transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)'});
+}
+
 function ir(p) {
   const antes = pestana;
+  if (antes !== p) cruzar(antes, p);
   pestana = p;
   ORDEN_PESTANAS.forEach((x) => {
     $('v-' + x).style.display = x === p ? '' : 'none';
@@ -839,6 +962,7 @@ function ir(p) {
   });
   $('tabs').style.setProperty('--n', ORDEN_PESTANAS.indexOf(p));
   if (antes !== p) { toque(7); window.scrollTo({top: 0}); }
+  encabezar();
   ['v-equipos', 'v-reddit', 'v-viajando', 'sh-lista'].forEach(olvidar);   // al volver a entrar, la lista vuelve a animarse
   if (p === 'equipos') pintarInicio();
   if (p === 'shorts') { pintarShorts(); if (!SHORTS) cargarShorts(); }
@@ -888,7 +1012,7 @@ function refrescar() {
 
 function iniciar() {
   $('config').style.display = 'none';
-  $('app').style.display = '';
+  $('app').style.display = ''; encabezar();
   const c = leerCache('estados');
   if (c) pintarEquipos(c.datos); else pintarInicio();    // se abre al instante con lo último guardado
   cargar(false); vigilar();
