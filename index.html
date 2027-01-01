@@ -370,6 +370,11 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(120px 
 @media (max-width:350px){.lec .dos{grid-template-columns:1fr}}
 @media (max-height:640px){.heroe{min-height:290px}.heroe .num-f{font-size:150px}}
 @media (prefers-reduced-transparency:reduce){.tabs,#ref,#ficha,#hoja,#ptr{background:#1c1c1f;backdrop-filter:none;-webkit-backdrop-filter:none}.bruma i{display:none}}
+/* videos largos en el calendario: marca en su día, próximos arriba y casilla rayada */
+.dd .lg-m{display:block;height:5px;margin:3px 9px 0;border-radius:9px;background:var(--c)}
+.prox-lg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.prox-lg button{font-size:13px;min-height:38px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 18%,var(--base));color:var(--tx)}
+.cas.lg{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 38%,var(--base)) 0 6px,color-mix(in srgb,var(--c) 14%,var(--base)) 6px 12px);box-shadow:inset 0 0 0 1.5px var(--c)}
+.cas.lg.mira{box-shadow:0 0 0 2px rgba(255,255,255,.9)}
 </style>
 </head>
 <body>
@@ -594,8 +599,9 @@ function cuadroShorts(hoy) {
   if (!sh || !sh.videos) return '<button class="tile" onclick="ir(\'shorts\')"><div class="et">Shorts de hoy</div><div class="gr">—</div><div class="pq">cargando…</div></button>';
   const vs = sh.videos.filter((v) => v.fecha === hoy), faltan = vs.filter((v) => REDES.some(([r]) => ((v.redes && v.redes[r]) || 'pendiente') === 'pendiente'));
   const nombres = faltan.map((v) => canalDe(v)[0]);
+  const hayLargo = largosDe().some((v) => v.fecha === hoy) ? ' · y un video largo' : '';
   return '<button class="tile" style="--k:' + (!vs.length ? 'var(--tx)' : faltan.length ? 'var(--aviso)' : 'var(--ok)') + '" onclick="ir(\'shorts\')"><div class="et">Shorts de hoy</div><div class="gr">' +
-    (vs.length ? (vs.length - faltan.length) + ' de ' + vs.length : 'Ninguno') + '</div><div class="pq">' + (!vs.length ? 'no toca publicar' : !faltan.length ? 'programados en las 4 redes' : 'programados; falta ' + esc(nombres.length > 2 ? nombres.length + ' videos' : nombres.join(' y '))) + '</div></button>';
+    (vs.length ? (vs.length - faltan.length) + ' de ' + vs.length : 'Ninguno') + '</div><div class="pq">' + (!vs.length ? 'no toca publicar' : !faltan.length ? 'programados en las 4 redes' : 'programados; falta ' + esc(nombres.length > 2 ? nombres.length + ' videos' : nombres.join(' y '))) + hayLargo + '</div></button>';
 }
 function resumen() {
   const hoy = iso(new Date()), eqs = ESTADOS.equipos || [];
@@ -695,6 +701,18 @@ function acciones(v) {
   return '<span class="mu">Sin MP4 todavía</span>';
 }
 
+// Videos largos: cada PC manda los suyos; si dos conocen el mismo, manda el cambio más nuevo
+function largosDe() {
+  const m = {};
+  ESTADOS.equipos.forEach((e) => (e.largos || []).forEach((v) => { if (!m[v.id] || (v.cambiado || '') > (m[v.id].cambiado || '')) m[v.id] = v; }));
+  return Object.values(m).filter((v) => !v.eliminado);
+}
+const ytL = (v) => v.yt === 'programado' && v.fecha && yaSalio(v.fecha) ? 'publicado' : (v.yt || 'pendiente');
+const dichoL = (v) => ytL(v) === 'publicado' ? 'publicado' : ytL(v) === 'programado' ? 'programado a las ' + v.hora : 'sin programar';
+const otroL = (v) => '<button class="otro" data-sh="' + esc(v.id) + '" style="--c:' + canalDe(v)[1] + '"><i></i><span><b>' + esc(v.titulo) + '</b><small>Video largo · ' + esc(canalDe(v)[0] || 'sin canal') + '</small></span><em>' + (ytL(v) === 'pendiente' ? '▭' : ytL(v) === 'publicado' ? '✓' : '◷') + '</em></button>';
+const fichaL = (v) => '<div class="lec" style="--c:' + canalDe(v)[1] + '"><b>' + esc(canalDe(v)[0] || 'Sin canal') + ' · video largo</b><h2>' + esc(v.titulo) + '</h2>' + renglonesSh([['YouTube', ytL(v)]]) +
+  '<p class="mu" style="margin:12px 0 0">' + (v.fecha ? esc(dichoL(v)[0].toUpperCase() + dichoL(v).slice(1)) + '. ' : '') + 'Se programa desde el estudio de la PC.</p></div>';
+
 function pintarShorts() {
   const hoy = iso(new Date()), fin = sumar(semana, 6), desde = iso(semana), hasta = iso(fin);
   $('sh-sem').textContent = corta(semana) + ' – ' + corta(fin);
@@ -703,15 +721,22 @@ function pintarShorts() {
   const vs = (SHORTS.videos || []).filter((v) => v.fecha >= desde && v.fecha <= hasta)
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || Object.keys(CANALES).indexOf(a.canal) - Object.keys(CANALES).indexOf(b.canal));
   const sel = vs.find((v) => v.id === elegidoSh);
+  const largos = largosDe(), selL = largos.find((v) => v.id === elegidoSh);
   const dias = [...Array(7)].map((_, i) => sumar(semana, i)), listas = (v) => redesDe(v, hoy).filter((x) => x[1] !== 'pendiente').length;
   let html = SHORTS.error ? '<div class="aviso">' + esc(SHORTS.error) + '</div>' : '';
-  html += '<div class="par sh">' + dias.map((d) => '<div class="dd' + (iso(d) === hoy ? ' hoy' : '') + '">' + d.toLocaleDateString('es', {weekday: 'short'}) + '<span>' + d.getDate() + '</span></div>').join('') +
+  const proximos = largos.filter((v) => v.fecha >= hoy && CANALES[v.canal]).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 3);
+  if (proximos.length) html += '<div class="prox-lg">' + proximos.map((v) => '<button data-lgsem="' + esc(v.fecha) + '" style="--c:' + CANALES[v.canal][1] + '">▭ ' + esc(deIso(v.fecha).toLocaleDateString('es', {weekday: 'short', day: 'numeric', month: 'short'}) + ' · ' + CANALES[v.canal][0]) + '</button>').join('') + '</div>';
+  html += '<div class="par sh">' + dias.map((d) => '<div class="dd' + (iso(d) === hoy ? ' hoy' : '') + '">' + d.toLocaleDateString('es', {weekday: 'short'}) + '<span>' + d.getDate() + '</span>' + largos.filter((v) => v.fecha === iso(d) && CANALES[v.canal]).map((v) => '<i class="lg-m" style="--c:' + CANALES[v.canal][1] + '"></i>').join('') + '</div>').join('') +
     Object.keys(CANALES).map((k) => '<div class="fila-c" style="--c:' + CANALES[k][1] + '">' + CANALES[k][0] + '</div>' + dias.map((d, i) => '<div class="ce' + (i ? '' : ' p1') + (iso(d) === hoy ? ' hoy' : '') + '">' + vs.filter((v) => v.canal === k && v.fecha === iso(d)).map((v) => {
       const n = listas(v), pas = v.fecha < hoy;
       return '<button class="cas' + (pas ? ' pasado' : n > 3 ? ' lleno' : '') + (v === sel ? ' mira' : '') + '" data-sh="' + esc(v.id) + '" style="--c:' + canalDe(v)[1] + ';--f:' + [12, 26, 38, 52, 92][n] + '%" aria-label="' + esc(canalDe(v)[0] + ': ' + v.titulo) + '">' + (pas ? '✓' : n + '/4') + '</button>';
-    }).join('') + '</div>').join('')).join('') + '</div>';
+    }).join('') + largos.filter((v) => v.canal === k && v.fecha === iso(d)).map((v) =>
+      '<button class="cas lg' + (v === selL ? ' mira' : '') + '" data-sh="' + esc(v.id) + '" style="--c:' + CANALES[k][1] + '" aria-label="' + esc('Video largo, ' + dichoL(v) + ': ' + v.titulo) + '">' + (ytL(v) === 'publicado' ? '✓' : '▭') + '</button>').join('') + '</div>').join('')).join('') + '</div>';
   if (!vs.length && !SHORTS.error) html += '<div class="tarj mu" style="margin-top:14px">No hay videos programados esta semana.</div>';
+  const sueltos = largos.filter((v) => (!v.fecha || !CANALES[v.canal]) && ytL(v) !== 'publicado');
+  if (sueltos.length) html += '<div class="seccion">Videos largos sin fecha</div>' + sueltos.map(otroL).join('');
   poner('sh-lista', html, 'sem-' + desde, dirSemana > 0 ? 'ent-d' : dirSemana < 0 ? 'ent-i' : 'entra');
+  if (selL) pintarFicha(selL.fecha ? largaDe(selL.fecha, hoy) : 'Video largo', fichaL(selL));
   if (sel) pintarFicha(largaDe(sel.fecha, hoy),
     '<div class="lec" style="--c:' + canalDe(sel)[1] + '"><b>' + esc(canalDe(sel)[0]) + '</b><h2>' + esc(sel.titulo) + '</h2>' + renglonesSh(redesDe(sel, hoy)) + '<div class="acc">' + acciones(sel) + '</div></div>' +
     vs.filter((v) => v.fecha === sel.fecha && v !== sel).map((v) => '<button class="otro" data-sh="' + esc(v.id) + '" style="--c:' + canalDe(v)[1] + '"><i></i><span><b>' + esc(v.titulo) + '</b><small>' + esc(canalDe(v)[0]) + '</small></span><em>' + (v.fecha < hoy ? '✓' : listas(v) + '/4') + '</em></button>').join(''));
@@ -837,10 +862,11 @@ function pintarReddit() {
 }
 
 document.addEventListener('click', (ev) => {
-  const b = ev.target.closest('[data-sh],[data-rd],[data-mes],[data-eq],[data-usodia],[data-cerrar-f]'); if (!b) return;
+  const b = ev.target.closest('[data-lgsem],[data-sh],[data-rd],[data-mes],[data-eq],[data-usodia],[data-cerrar-f]'); if (!b) return;
   toque(6);
   if ('cerrarF' in b.dataset) cerrarFicha();
   else if (b.dataset.sh) { elegidoSh = b.dataset.sh; pintarShorts(); }
+  else if (b.dataset.lgsem) irSemana(lunes(deIso(b.dataset.lgsem)));
   else if (b.dataset.rd) { elegidoRd = b.dataset.rd; pintarReddit(); }
   else if (b.dataset.eq) { elegidoEq = b.dataset.eq; diaUso = ''; pintarUso(); }
   else if (b.dataset.usodia) { diaUso = b.dataset.usodia; pintarUso(); }
